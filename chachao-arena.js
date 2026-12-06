@@ -1,29 +1,43 @@
-// CSTG 团播篇 · 茶超四人制战术沙盘（1前锋·1中场·1后卫·1门将 + 1替补） & 玄墨八卦惩罚签筒
+// CSTG 团播篇 · 茶超八人两队战术沙盘（红队 4+1 vs 蓝队 4+1 · 支持左栏拖出头像自由摆位） & 玄墨八卦惩罚签筒
 (() => {
-  const TACTICS_STORAGE_KEY = "cstg_chachao_tactics_v1";
+  const TACTICS_STORAGE_KEY = "cstg_chachao_tactics_v2";
   const WHEEL_STORAGE_KEY = "cstg_chachao_wheel_v2";
   const DANMAKU_STORAGE_KEY = "cstg_danmaku_v4";
 
+  // 两队共 8 名场上首发（红队左攻右、蓝队右攻左）+ 每队 1 名场边替补 = 10 阵位
   const SLOTS = [
-    { key: "FW", label: "前锋", short: "锋", roleHint: "锋芒破阵", onField: true, px: 0.5, py: 0.16 },
-    { key: "MF", label: "中场", short: "中", roleHint: "攻防枢纽", onField: true, px: 0.5, py: 0.41 },
-    { key: "DF", label: "后卫", short: "卫", roleHint: "铁闸护门", onField: true, px: 0.5, py: 0.66 },
-    { key: "GK", label: "门将", short: "门", roleHint: "一夫当关", onField: true, px: 0.5, py: 0.87 },
-    { key: "SUB", label: "替补", short: "替", roleHint: "场边奇兵", onField: false, px: 0.84, py: 0.84 }
+    { key: "R_GK", team: "red", role: "GK", label: "门将", fullLabel: "红·门将", short: "门", roleHint: "红门铁闸", onField: true },
+    { key: "R_DF", team: "red", role: "DF", label: "后卫", fullLabel: "红·后卫", short: "卫", roleHint: "红队铁卫", onField: true },
+    { key: "R_MF", team: "red", role: "MF", label: "中场", fullLabel: "红·中场", short: "中", roleHint: "红队枢纽", onField: true },
+    { key: "R_FW", team: "red", role: "FW", label: "前锋", fullLabel: "红·前锋", short: "锋", roleHint: "红队尖刀", onField: true },
+    { key: "R_SUB", team: "red", role: "SUB", label: "替补", fullLabel: "红·替补", short: "替", roleHint: "红队奇兵", onField: false },
+    { key: "B_GK", team: "blue", role: "GK", label: "门将", fullLabel: "蓝·门将", short: "门", roleHint: "蓝门守护", onField: true },
+    { key: "B_DF", team: "blue", role: "DF", label: "后卫", fullLabel: "蓝·后卫", short: "卫", roleHint: "蓝队铁卫", onField: true },
+    { key: "B_MF", team: "blue", role: "MF", label: "中场", fullLabel: "蓝·中场", short: "中", roleHint: "蓝队枢纽", onField: true },
+    { key: "B_FW", team: "blue", role: "FW", label: "前锋", fullLabel: "蓝·前锋", short: "锋", roleHint: "蓝队尖刀", onField: true },
+    { key: "B_SUB", team: "blue", role: "SUB", label: "替补", fullLabel: "蓝·替补", short: "替", roleHint: "蓝队奇兵", onField: false }
   ];
 
-  const TACTIC_STYLES = {
+  const ON_FIELD_SLOTS = SLOTS.filter((s) => s.onField);
+
+  // 红队（左半场为己方半场，攻向右）；蓝队（右半场为己方半场，攻向左）
+  const TEAM_TACTICS = {
     bus: {
       id: "bus",
       name: "寅式摆大巴",
       seal: "阵",
       desc: "己方半场三人铁桶阵",
-      coachLead: "寅教练拍案：好家伙！己方半场直接站三个人死守禁区，能拖进点球绝不浪攻，一碗水端平的铁血大巴！",
-      positions: {
-        FW: { px: 0.5, py: 0.56 },
-        MF: { px: 0.25, py: 0.69 },
-        DF: { px: 0.75, py: 0.69 },
-        GK: { px: 0.5, py: 0.88 }
+      red: {
+        R_GK: { px: 0.08, py: 0.5 },
+        R_DF: { px: 0.24, py: 0.24 },
+        R_MF: { px: 0.24, py: 0.76 },
+        R_FW: { px: 0.39, py: 0.5 }
+      },
+      blue: {
+        B_GK: { px: 0.92, py: 0.5 },
+        B_DF: { px: 0.76, py: 0.24 },
+        B_MF: { px: 0.76, py: 0.76 },
+        B_FW: { px: 0.61, py: 0.5 }
       }
     },
     blitz: {
@@ -31,12 +45,17 @@
       name: "疯狗逼抢流",
       seal: "疾",
       desc: "前场三人高位压迫",
-      coachLead: "寅教练开麦：别站着看球！前场三个人直接压上去疯狗逼抢，体能拉满，把对面后场抢到心态炸裂！",
-      positions: {
-        FW: { px: 0.5, py: 0.16 },
-        MF: { px: 0.25, py: 0.3 },
-        DF: { px: 0.75, py: 0.3 },
-        GK: { px: 0.5, py: 0.87 }
+      red: {
+        R_GK: { px: 0.09, py: 0.5 },
+        R_DF: { px: 0.59, py: 0.23 },
+        R_MF: { px: 0.59, py: 0.77 },
+        R_FW: { px: 0.76, py: 0.5 }
+      },
+      blue: {
+        B_GK: { px: 0.91, py: 0.5 },
+        B_DF: { px: 0.41, py: 0.23 },
+        B_MF: { px: 0.41, py: 0.77 },
+        B_FW: { px: 0.24, py: 0.5 }
       }
     },
     counter: {
@@ -44,24 +63,37 @@
       name: "读秒绝杀阵",
       seal: "绝",
       desc: "纵贯中轴一剑封喉",
-      coachLead: "茶叔搓手：纵贯中轴拉满层次，前半段稳住心态别慌，留足后手等最后十秒，直接复刻读秒绝杀名场面！",
-      positions: {
-        FW: { px: 0.5, py: 0.16 },
-        MF: { px: 0.5, py: 0.41 },
-        DF: { px: 0.5, py: 0.66 },
-        GK: { px: 0.5, py: 0.87 }
+      red: {
+        R_GK: { px: 0.08, py: 0.5 },
+        R_DF: { px: 0.19, py: 0.5 },
+        R_MF: { px: 0.31, py: 0.5 },
+        R_FW: { px: 0.43, py: 0.5 }
+      },
+      blue: {
+        B_GK: { px: 0.92, py: 0.5 },
+        B_DF: { px: 0.81, py: 0.5 },
+        B_MF: { px: 0.69, py: 0.5 },
+        B_FW: { px: 0.57, py: 0.5 }
       }
     }
   };
 
-  function clonePositions(posMap) {
+  function clampPos(px, py) {
+    return {
+      px: Math.max(0.06, Math.min(0.94, Number(px) || 0.5)),
+      py: Math.max(0.11, Math.min(0.89, Number(py) || 0.5))
+    };
+  }
+
+  function buildDefaultPositions(redTactic, blueTactic) {
+    const r = (TEAM_TACTICS[redTactic] || TEAM_TACTICS.bus).red;
+    const b = (TEAM_TACTICS[blueTactic] || TEAM_TACTICS.bus).blue;
     const out = {};
-    ["FW", "MF", "DF", "GK"].forEach((k) => {
-      const p = posMap && posMap[k] ? posMap[k] : { px: 0.5, py: 0.5 };
-      out[k] = {
-        px: Math.max(0.11, Math.min(0.89, Number(p.px) || 0.5)),
-        py: Math.max(0.1, Math.min(0.9, Number(p.py) || 0.5))
-      };
+    Object.keys(r).forEach((k) => {
+      out[k] = clampPos(r[k].px, r[k].py);
+    });
+    Object.keys(b).forEach((k) => {
+      out[k] = clampPos(b[k].px, b[k].py);
     });
     return out;
   }
@@ -124,7 +156,7 @@
     const players = Array.isArray(resolvedPlayers) ? resolvedPlayers : [];
     const playerMap = new Map(players.map((p) => [p.id, p]));
 
-    // ===== 0. 模式切换状态（评分双榜 / 战术沙盘 / 惩罚签筒） =====
+    // ===== 0. 模式切换状态（评分双榜 / 八人两队战术沙盘 / 惩罚签筒） =====
     let currentMode = "rating";
 
     function switchSquadMode(mode, silent) {
@@ -151,50 +183,40 @@
       if (!silent && playNote) playNote(next === "tactics" ? 392.0 : next === "wheel" ? 440.0 : 329.63, 0.16, 0.032);
     }
 
-    // ===== 1. 四人制战术沙盘（1前锋·1中场·1后卫·1门将 + 1替补） =====
+    // ===== 1. 八人两队战术沙盘（红队 4+1 vs 蓝队 4+1 · 左栏拖出头像 + 球场自由拖动） =====
     const savedTactics = loadJson(TACTICS_STORAGE_KEY, null);
-    const initTacticKey = savedTactics && TACTIC_STYLES[savedTactics.tactic] ? savedTactics.tactic : "bus";
+    const initRedTactic = savedTactics && TEAM_TACTICS[savedTactics.redTactic] ? savedTactics.redTactic : "bus";
+    const initBlueTactic = savedTactics && TEAM_TACTICS[savedTactics.blueTactic] ? savedTactics.blueTactic : "counter";
+
+    const initLineup = {};
+    SLOTS.forEach((s) => {
+      const savedId = savedTactics && savedTactics.lineup ? savedTactics.lineup[s.key] : "";
+      initLineup[s.key] = savedId && playerMap.has(savedId) ? savedId : "";
+    });
+
+    const defaultPos = buildDefaultPositions(initRedTactic, initBlueTactic);
+    const initPositions = {};
+    ON_FIELD_SLOTS.forEach((s) => {
+      const sp = savedTactics && savedTactics.positions ? savedTactics.positions[s.key] : null;
+      initPositions[s.key] = sp ? clampPos(sp.px, sp.py) : defaultPos[s.key];
+    });
+
     const tacticsState = {
-      lineup: {
-        FW: savedTactics && savedTactics.lineup && playerMap.has(savedTactics.lineup.FW) ? savedTactics.lineup.FW : "",
-        MF: savedTactics && savedTactics.lineup && playerMap.has(savedTactics.lineup.MF) ? savedTactics.lineup.MF : "",
-        DF: savedTactics && savedTactics.lineup && playerMap.has(savedTactics.lineup.DF) ? savedTactics.lineup.DF : "",
-        GK: savedTactics && savedTactics.lineup && playerMap.has(savedTactics.lineup.GK) ? savedTactics.lineup.GK : "",
-        SUB: savedTactics && savedTactics.lineup && playerMap.has(savedTactics.lineup.SUB) ? savedTactics.lineup.SUB : ""
-      },
-      tactic: initTacticKey,
-      positions:
-        savedTactics && savedTactics.positions && savedTactics.positions.FW
-          ? clonePositions(savedTactics.positions)
-          : clonePositions(TACTIC_STYLES[initTacticKey].positions),
-      activeSlot: "FW",
+      lineup: initLineup,
+      redTactic: initRedTactic,
+      blueTactic: initBlueTactic,
+      positions: initPositions,
+      activeSlot: "R_FW",
       search: ""
     };
 
     function persistTactics() {
       saveJson(TACTICS_STORAGE_KEY, {
         lineup: tacticsState.lineup,
-        tactic: tacticsState.tactic,
+        redTactic: tacticsState.redTactic,
+        blueTactic: tacticsState.blueTactic,
         positions: tacticsState.positions
       });
-    }
-
-    function updateFormationLinksSvg() {
-      const svgLinks = document.getElementById("tactics-formation-links");
-      if (!svgLinks) return;
-      const pos = tacticsState.positions;
-      const toPt = (k) => ({ x: pos[k].px * 420, y: pos[k].py * 520 });
-      const fw = toPt("FW"), mf = toPt("MF"), df = toPt("DF"), gk = toPt("GK");
-      const pairs =
-        tacticsState.tactic === "counter"
-          ? [[fw, mf], [mf, df], [df, gk]]
-          : [[fw, mf], [fw, df], [mf, df], [mf, gk], [df, gk]];
-      svgLinks.innerHTML = pairs
-        .map(
-          ([a, b]) =>
-            `<line x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${b.y.toFixed(1)}" stroke="rgba(235,226,204,0.24)" stroke-width="1.3" stroke-dasharray="5 6" />`
-        )
-        .join("");
     }
 
     function getPlayerSlot(playerId) {
@@ -202,6 +224,23 @@
         if (tacticsState.lineup[s.key] === playerId) return s;
       }
       return null;
+    }
+
+    function assignPlayerToSlot(playerId, targetSlotKey, customPos) {
+      const existing = getPlayerSlot(playerId);
+      const displacedPlayer = tacticsState.lineup[targetSlotKey] || "";
+
+      if (existing && existing.key !== targetSlotKey) {
+        // 如果该队员原本在别的阵位，且目标阵位有人，直接互换；否则迁入新阵位
+        tacticsState.lineup[existing.key] = displacedPlayer;
+      }
+      tacticsState.lineup[targetSlotKey] = playerId;
+      if (customPos && tacticsState.positions[targetSlotKey]) {
+        tacticsState.positions[targetSlotKey] = clampPos(customPos.px, customPos.py);
+      }
+      tacticsState.activeSlot = getNextEmptySlot(targetSlotKey);
+      persistTactics();
+      renderTacticsAll();
     }
 
     function getNextEmptySlot(afterKey) {
@@ -214,49 +253,212 @@
       return afterKey;
     }
 
+    function updateFormationLinksSvg() {
+      const svgLinks = document.getElementById("tactics-formation-links");
+      if (!svgLinks) return;
+      const pos = tacticsState.positions;
+      const toPt = (k) => ({ x: pos[k].px * 720, y: pos[k].py * 440 });
+
+      const buildTeamLines = (team, tactic, stroke) => {
+        const p = team === "red" ? "R" : "B";
+        const gk = toPt(`${p}_GK`), df = toPt(`${p}_DF`), mf = toPt(`${p}_MF`), fw = toPt(`${p}_FW`);
+        const pairs =
+          tactic === "counter"
+            ? [[gk, df], [df, mf], [mf, fw]]
+            : [[gk, df], [gk, mf], [df, mf], [df, fw], [mf, fw]];
+        return pairs
+          .map(
+            ([a, b]) =>
+              `<line x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${b.y.toFixed(1)}" stroke="${stroke}" stroke-width="1.4" stroke-dasharray="5 6" />`
+          )
+          .join("");
+      };
+
+      svgLinks.innerHTML =
+        buildTeamLines("red", tacticsState.redTactic, "rgba(218, 86, 72, 0.36)") +
+        buildTeamLines("blue", tacticsState.blueTactic, "rgba(86, 178, 228, 0.36)");
+    }
+
     function buildCoachReview() {
-      const style = TACTIC_STYLES[tacticsState.tactic] || TACTIC_STYLES.bus;
-      const filled = SLOTS.filter((s) => Boolean(tacticsState.lineup[s.key]));
-      if (filled.length === 0) {
+      const rStyle = TEAM_TACTICS[tacticsState.redTactic] || TEAM_TACTICS.bus;
+      const bStyle = TEAM_TACTICS[tacticsState.blueTactic] || TEAM_TACTICS.counter;
+      const redFilled = SLOTS.filter((s) => s.team === "red" && tacticsState.lineup[s.key]);
+      const blueFilled = SLOTS.filter((s) => s.team === "blue" && tacticsState.lineup[s.key]);
+      const total = redFilled.length + blueFilled.length;
+
+      if (total === 0) {
         return {
-          badge: "待点将 · 0 / 5",
-          text: "寅教练端起茶杯：左侧 24 位茶超队员任君调遣，先点前锋、中场、后卫、门将与替补，排好四人制阵型我再给你逐帧点评！"
+          badge: "红 0/5 · 蓝 0/5",
+          text: "寅教练拍案：左边 24 位茶超队员随便往球场里拖！红队守左、蓝队守右，每边 4 名首发 + 1 名替补，摆完我来逐帧点评这场 4v4 强强对话！"
         };
       }
 
-      const remarks = [style.coachLead];
-      const highlightLines = [];
+      const clashLines = {
+        "bus_blitz": "红队己方半场摆铁桶大巴，迎面撞上蓝队前场三人疯狗逼抢，矛盾大战一触即发！",
+        "blitz_bus": "红队前场三人高位狂压，蓝队己方半场死守大巴等反击，谁先体能见底谁就危险！",
+        "bus_bus": "两边全员摆大巴死守半场，寅教练直呼内行——这局大概率直奔点球决胜！",
+        "blitz_blitz": "两队全押前场疯狗逼抢，半场打成对攻绞肉机，直播间弹幕怕是要炸锅！"
+      };
+      const lead =
+        clashLines[`${rStyle.id}_${bStyle.id}`] ||
+        `红队「${rStyle.name}」对阵蓝队「${bStyle.name}」，攻防层次瞬间拉开！`;
+
+      const highlights = [];
       SLOTS.forEach((s) => {
         const pid = tacticsState.lineup[s.key];
         if (!pid) return;
         const quip = PLAYER_QUIPS[pid];
         if (quip) {
-          const line = quip[s.key] || quip.any;
-          if (line && highlightLines.length < 2) highlightLines.push(line);
+          const line = quip[s.role] || quip.any;
+          if (line && highlights.length < 2) highlights.push(line);
         }
       });
 
-      if (highlightLines.length) {
-        remarks.push(highlightLines.join(" "));
+      const parts = [lead];
+      if (highlights.length) parts.push(highlights.join(" "));
+      if (total < 10) {
+        parts.push(`当前红队已就位 ${redFilled.length}/5、蓝队 ${blueFilled.length}/5，直接从左栏拖头像丢进球场即可补齐。`);
       } else {
-        const names = filled.map((s) => `${s.label}${playerMap.get(tacticsState.lineup[s.key]).name}`).join("、");
-        remarks.push(`目前已披挂：${names}，中轴层次初具雏形。`);
-      }
-
-      if (filled.length < 5) {
-        const missing = SLOTS.filter((s) => !tacticsState.lineup[s.key]).map((s) => s.label).join("、");
-        remarks.push(`还缺【${missing}】，补齐 4 首发 + 1 替补即可满编出征！`);
-      } else {
-        const fw = playerMap.get(tacticsState.lineup.FW);
-        const gk = playerMap.get(tacticsState.lineup.GK);
-        const sub = playerMap.get(tacticsState.lineup.SUB);
-        remarks.push(`满编成阵！「${fw.name}」冲锋、「${gk.name}」把关、场边「${sub.name}」随时奇兵轮换，这把茶超直接稳了！`);
+        parts.push("红蓝两队全员满编 4+1 对阵就位，这把茶超可以直接吹哨开球！");
       }
 
       return {
-        badge: filled.length === 5 ? "满编出征 · 5 / 5" : `已布阵 · ${filled.length} / 5`,
-        text: remarks.join(" ")
+        badge: total === 10 ? "满编开战 · 10 / 10" : `红 ${redFilled.length}/5 · 蓝 ${blueFilled.length}/5`,
+        text: parts.join(" ")
       };
+    }
+
+    // 查找指针下方的目标槽位或球场坐标（供左侧拖出头像放下时精准落位）
+    function findDropTargetAt(clientX, clientY) {
+      // 1. 优先命中任意已有阵位（场上 8 位 + 红蓝 2 替补席）
+      let bestSlotKey = "";
+      let bestDist = 56;
+      document.querySelectorAll("#squad-pane-tactics .tactics-slot-node").forEach((el) => {
+        const r = el.getBoundingClientRect();
+        if (!r.width || !r.height) return;
+        const cx = r.left + r.width / 2;
+        const cy = r.top + r.height / 2;
+        const d = Math.hypot(clientX - cx, clientY - cy);
+        // 替补席卡片宽一点，允许矩形内直接命中
+        const inBox = clientX >= r.left - 6 && clientX <= r.right + 6 && clientY >= r.top - 6 && clientY <= r.bottom + 6;
+        if (inBox && el.classList.contains("on-bench")) {
+          bestSlotKey = el.dataset.slot;
+          bestDist = 0;
+        } else if (d < bestDist) {
+          bestDist = d;
+          bestSlotKey = el.dataset.slot;
+        }
+      });
+      if (bestSlotKey) return { type: "slot", slotKey: bestSlotKey };
+
+      // 2. 落在球场空白区域：按左右半场归属红/蓝队，自动选该队最近空位（或最近位）并落到松手坐标！
+      const pitch = document.querySelector("#squad-pane-tactics .tactics-pitch");
+      if (pitch) {
+        const pr = pitch.getBoundingClientRect();
+        if (clientX >= pr.left && clientX <= pr.right && clientY >= pr.top && clientY <= pr.bottom) {
+          const pos = clampPos((clientX - pr.left) / pr.width, (clientY - pr.top) / pr.height);
+          const team = pos.px < 0.5 ? "red" : "blue";
+          const teamSlots = ON_FIELD_SLOTS.filter((s) => s.team === team);
+          const emptyTeamSlots = teamSlots.filter((s) => !tacticsState.lineup[s.key]);
+          const candidates = emptyTeamSlots.length ? emptyTeamSlots : teamSlots;
+          let nearest = candidates[0];
+          let minD = Infinity;
+          candidates.forEach((s) => {
+            const sp = tacticsState.positions[s.key];
+            const d = Math.hypot(sp.px - pos.px, sp.py - pos.py);
+            if (d < minD) {
+              minD = d;
+              nearest = s;
+            }
+          });
+          return { type: "pitch", slotKey: nearest.key, pos };
+        }
+      }
+      return null;
+    }
+
+    function clearDropHighlights() {
+      document.querySelectorAll(".tactics-slot-node.drop-target").forEach((el) => el.classList.remove("drop-target"));
+      const pitch = document.querySelector("#squad-pane-tactics .tactics-pitch");
+      if (pitch) pitch.classList.remove("drop-hover");
+    }
+
+    function startSidebarPlayerDrag(e, player) {
+      if (e.button !== 0 && e.pointerType === "mouse") return;
+      const startX = e.clientX;
+      const startY = e.clientY;
+      let dragging = false;
+      let ghost = null;
+      const isTouch = e.pointerType !== "mouse";
+
+      function createGhost(x, y) {
+        const el = document.createElement("div");
+        el.className = "tactics-drag-ghost";
+        const avatarInner = player.avatar
+          ? `<img src="${escapeHtml(player.avatar)}" alt="${escapeHtml(player.name)}" />`
+          : `<span class="tactics-node-seal">${escapeHtml(player.seal)}</span>`;
+        el.innerHTML = `<div class="tactics-ghost-ring">${avatarInner}</div><span class="tactics-ghost-name">${escapeHtml(player.name)}</span>`;
+        el.style.left = `${x}px`;
+        el.style.top = `${y}px`;
+        document.body.appendChild(el);
+        return el;
+      }
+
+      function onMove(ev) {
+        const dx = ev.clientX - startX;
+        const dy = ev.clientY - startY;
+        if (!dragging) {
+          // 触屏横向滚动左侧选人条时不抢手势；向下拖向球场或鼠标移动 >= 6px 立即起拖
+          if (isTouch && Math.abs(dx) > Math.abs(dy) * 1.15 && Math.abs(dy) < 18) return;
+          if (Math.hypot(dx, dy) < 6) return;
+          dragging = true;
+          ghost = createGhost(ev.clientX, ev.clientY);
+          document.body.classList.add("tactics-dragging-active");
+        }
+        if (ev.cancelable) ev.preventDefault();
+        if (ghost) {
+          ghost.style.left = `${ev.clientX}px`;
+          ghost.style.top = `${ev.clientY}px`;
+        }
+        clearDropHighlights();
+        const hit = findDropTargetAt(ev.clientX, ev.clientY);
+        if (hit) {
+          const targetEl = document.querySelector(`.tactics-slot-node[data-slot="${hit.slotKey}"]`);
+          if (targetEl) targetEl.classList.add("drop-target");
+          if (hit.type === "pitch") {
+            const pitch = document.querySelector("#squad-pane-tactics .tactics-pitch");
+            if (pitch) pitch.classList.add("drop-hover");
+          }
+        }
+      }
+
+      function onUp(ev) {
+        window.removeEventListener("pointermove", onMove, true);
+        window.removeEventListener("pointerup", onUp, true);
+        window.removeEventListener("pointercancel", onUp, true);
+        document.body.classList.remove("tactics-dragging-active");
+        clearDropHighlights();
+        if (ghost) {
+          ghost.remove();
+          ghost = null;
+        }
+        if (dragging) {
+          ev.preventDefault();
+          const hit = findDropTargetAt(ev.clientX, ev.clientY);
+          if (hit) {
+            assignPlayerToSlot(player.id, hit.slotKey, hit.type === "pitch" ? hit.pos : null);
+            const filledNow = SLOTS.filter((s) => Boolean(tacticsState.lineup[s.key])).length;
+            if (filledNow === 10 && playChord) playChord([0, 2, 4]);
+            else if (playNote) playNote(440 + (filledNow % 5) * 26, 0.15, 0.032);
+          }
+          // 防止紧随其后的 click 再次误触发
+          player._suppressClickUntil = performance.now() + 260;
+        }
+      }
+
+      window.addEventListener("pointermove", onMove, { capture: true, passive: false });
+      window.addEventListener("pointerup", onUp, true);
+      window.addEventListener("pointercancel", onUp, true);
     }
 
     function renderTacticsRoster() {
@@ -265,7 +467,7 @@
       if (!listEl) return;
 
       const filledCount = SLOTS.filter((s) => Boolean(tacticsState.lineup[s.key])).length;
-      if (countEl) countEl.textContent = `已布阵 ${filledCount} / 5`;
+      if (countEl) countEl.textContent = `已布阵 ${filledCount} / 10`;
 
       const kw = tacticsState.search.trim().toLowerCase();
       const filtered = players.filter((p) => {
@@ -283,9 +485,9 @@
         const assignedSlot = getPlayerSlot(p.id);
         const card = document.createElement("button");
         card.type = "button";
-        card.className = `tactics-pick-card interactive${assignedSlot ? " deployed" : ""}`;
+        card.className = `tactics-pick-card interactive${assignedSlot ? ` deployed team-${assignedSlot.team}` : ""}`;
         const mediaHtml = p.avatar
-          ? `<span class="tactics-pick-avatar"><img src="${escapeHtml(p.avatar)}" alt="${escapeHtml(p.name)}" loading="lazy" referrerpolicy="no-referrer" /></span>`
+          ? `<span class="tactics-pick-avatar"><img src="${escapeHtml(p.avatar)}" alt="${escapeHtml(p.name)}" draggable="false" loading="lazy" referrerpolicy="no-referrer" /></span>`
           : `<span class="tactics-pick-seal">${escapeHtml(p.seal)}</span>`;
 
         card.innerHTML = `
@@ -294,10 +496,13 @@
             <span class="tactics-pick-name">${escapeHtml(p.name)}</span>
             <span class="tactics-pick-room">${escapeHtml(p.room || "茶超")}</span>
           </span>
-          ${assignedSlot ? `<span class="tactics-pos-tag">${escapeHtml(assignedSlot.label)}</span>` : `<span class="tactics-pick-plus">+</span>`}
+          ${assignedSlot ? `<span class="tactics-pos-tag team-${assignedSlot.team}">${escapeHtml(assignedSlot.fullLabel)}</span>` : `<span class="tactics-pick-plus" title="拖到球场或点击上场">⋮⋮</span>`}
         `;
 
+        card.addEventListener("pointerdown", (e) => startSidebarPlayerDrag(e, p));
+
         card.addEventListener("click", () => {
+          if (p._suppressClickUntil && performance.now() < p._suppressClickUntil) return;
           if (assignedSlot) {
             tacticsState.lineup[assignedSlot.key] = "";
             tacticsState.activeSlot = assignedSlot.key;
@@ -306,14 +511,11 @@
             if (playNote) playNote(293.66, 0.12, 0.028);
             return;
           }
-          const targetKey = tacticsState.activeSlot || "FW";
-          tacticsState.lineup[targetKey] = p.id;
-          tacticsState.activeSlot = getNextEmptySlot(targetKey);
-          persistTactics();
-          renderTacticsAll();
+          const targetKey = tacticsState.activeSlot || "R_FW";
+          assignPlayerToSlot(p.id, targetKey, null);
           const filledNow = SLOTS.filter((s) => Boolean(tacticsState.lineup[s.key])).length;
-          if (filledNow === 5 && playChord) playChord([0, 2, 4]);
-          else if (playNote) playNote(392.0 + filledNow * 28, 0.16, 0.032);
+          if (filledNow === 10 && playChord) playChord([0, 2, 4]);
+          else if (playNote) playNote(392.0 + (filledNow % 5) * 28, 0.15, 0.03);
         });
 
         listEl.appendChild(card);
@@ -326,10 +528,10 @@
       const isActive = tacticsState.activeSlot === slot.key;
 
       const node = document.createElement("div");
-      node.className = `tactics-slot-node${slot.onField ? " on-field" : " on-bench"}${isActive ? " active" : ""}${p ? " filled" : ""} interactive`;
+      node.className = `tactics-slot-node team-${slot.team}${slot.onField ? " on-field" : " on-bench"}${isActive ? " active" : ""}${p ? " filled" : ""} interactive`;
       node.dataset.slot = slot.key;
       if (slot.onField) {
-        const pos = tacticsState.positions[slot.key] || { px: slot.px, py: slot.py };
+        const pos = tacticsState.positions[slot.key] || { px: 0.5, py: 0.5 };
         node.style.left = `${pos.px * 100}%`;
         node.style.top = `${pos.py * 100}%`;
       }
@@ -343,10 +545,10 @@
       node.innerHTML = `
         <div class="tactics-node-ring">
           ${avatarInner}
-          ${p ? `<button type="button" class="tactics-node-clear interactive" data-clear-slot="${slot.key}" title="撤下${slot.label}" aria-label="撤下${slot.label}">×</button>` : ""}
+          ${p ? `<button type="button" class="tactics-node-clear interactive" data-clear-slot="${slot.key}" title="撤下${slot.fullLabel}" aria-label="撤下${slot.fullLabel}">×</button>` : ""}
         </div>
         <div class="tactics-node-caption">
-          <span class="tactics-node-role">${escapeHtml(slot.label)}</span>
+          <span class="tactics-node-role">${escapeHtml(slot.fullLabel)}</span>
           <span class="tactics-node-name">${p ? escapeHtml(p.name) : escapeHtml(slot.roleHint)}</span>
         </div>
       `;
@@ -375,11 +577,10 @@
               suppressClick = true;
               node.classList.add("dragging");
             }
-            const nx = Math.max(0.11, Math.min(0.89, (ev.clientX - rect.left) / rect.width));
-            const ny = Math.max(0.1, Math.min(0.9, (ev.clientY - rect.top) / rect.height));
-            tacticsState.positions[slot.key] = { px: nx, py: ny };
-            node.style.left = `${nx * 100}%`;
-            node.style.top = `${ny * 100}%`;
+            const nextPos = clampPos((ev.clientX - rect.left) / rect.width, (ev.clientY - rect.top) / rect.height);
+            tacticsState.positions[slot.key] = nextPos;
+            node.style.left = `${nextPos.px * 100}%`;
+            node.style.top = `${nextPos.py * 100}%`;
             updateFormationLinksSvg();
           }
 
@@ -396,7 +597,7 @@
               persistTactics();
               const activeHintEl = document.getElementById("tactics-active-hint");
               if (activeHintEl) {
-                activeHintEl.textContent = `当前点将阵位：【${slot.label} · ${slot.roleHint}】`;
+                activeHintEl.textContent = `拖左栏头像入场 · 当前阵位：【${slot.fullLabel}】`;
               }
               document.querySelectorAll(".tactics-slot-node").forEach((el) => {
                 el.classList.toggle("active", el.dataset.slot === slot.key);
@@ -436,40 +637,50 @@
 
     function renderTacticsPitchAndPanel() {
       const pitchNodesEl = document.getElementById("tactics-pitch-nodes");
-      const benchSlotEl = document.getElementById("tactics-bench-slot");
+      const redBenchEl = document.getElementById("tactics-bench-red");
+      const blueBenchEl = document.getElementById("tactics-bench-blue");
       const activeHintEl = document.getElementById("tactics-active-hint");
       const coachBadgeEl = document.getElementById("tactics-coach-badge");
       const coachTextEl = document.getElementById("tactics-coach-text");
       const coachSealEl = document.getElementById("tactics-coach-seal");
 
-      const activeSlotObj = SLOTS.find((s) => s.key === tacticsState.activeSlot) || SLOTS[0];
+      const activeSlotObj = SLOTS.find((s) => s.key === tacticsState.activeSlot) || SLOTS[3];
       if (activeHintEl) {
-        activeHintEl.textContent = `当前点将阵位：【${activeSlotObj.label} · ${activeSlotObj.roleHint}】`;
+        const isMobile = window.innerWidth <= 860;
+        activeHintEl.textContent = isMobile
+          ? `左右滑选人 · 往下拖入球场或点选：【${activeSlotObj.fullLabel}】`
+          : `拖左栏头像入场 · 当前阵位：【${activeSlotObj.fullLabel}】`;
       }
 
       if (pitchNodesEl) {
         pitchNodesEl.innerHTML = "";
-        SLOTS.filter((s) => s.onField).forEach((s) => pitchNodesEl.appendChild(renderSlotNode(s)));
+        ON_FIELD_SLOTS.forEach((s) => pitchNodesEl.appendChild(renderSlotNode(s)));
       }
       updateFormationLinksSvg();
 
-      if (benchSlotEl) {
-        benchSlotEl.innerHTML = "";
-        const subSlot = SLOTS.find((s) => !s.onField);
-        if (subSlot) benchSlotEl.appendChild(renderSlotNode(subSlot));
+      if (redBenchEl) {
+        redBenchEl.innerHTML = "";
+        const rSub = SLOTS.find((s) => s.key === "R_SUB");
+        if (rSub) redBenchEl.appendChild(renderSlotNode(rSub));
+      }
+      if (blueBenchEl) {
+        blueBenchEl.innerHTML = "";
+        const bSub = SLOTS.find((s) => s.key === "B_SUB");
+        if (bSub) blueBenchEl.appendChild(renderSlotNode(bSub));
       }
 
       document.querySelectorAll(".tactics-style-btn").forEach((btn) => {
-        const active = btn.dataset.tactic === tacticsState.tactic;
+        const team = btn.dataset.team === "blue" ? "blue" : "red";
+        const curKey = team === "red" ? tacticsState.redTactic : tacticsState.blueTactic;
+        const active = btn.dataset.tactic === curKey;
         btn.classList.toggle("active", active);
         btn.setAttribute("aria-pressed", String(active));
       });
 
       const review = buildCoachReview();
-      const styleObj = TACTIC_STYLES[tacticsState.tactic] || TACTIC_STYLES.bus;
       if (coachBadgeEl) coachBadgeEl.textContent = review.badge;
       if (coachTextEl) coachTextEl.textContent = review.text;
-      if (coachSealEl) coachSealEl.textContent = styleObj.seal;
+      if (coachSealEl) coachSealEl.textContent = "阵";
     }
 
     function renderTacticsAll() {
@@ -489,17 +700,17 @@
     }
 
     async function exportTacticsCard() {
-      const styleObj = TACTIC_STYLES[tacticsState.tactic] || TACTIC_STYLES.bus;
+      const rStyle = TEAM_TACTICS[tacticsState.redTactic] || TEAM_TACTICS.bus;
+      const bStyle = TEAM_TACTICS[tacticsState.blueTactic] || TEAM_TACTICS.counter;
       const review = buildCoachReview();
 
       async function drawBoard(allowImages) {
-        const W = 1200, H = 760;
+        const W = 1280, H = 780;
         const canvas = document.createElement("canvas");
         canvas.width = W;
         canvas.height = H;
         const ctx = canvas.getContext("2d");
 
-        // 玄墨底纹
         const bg = ctx.createLinearGradient(0, 0, W, H);
         bg.addColorStop(0, "#0b0a08");
         bg.addColorStop(0.55, "#14110d");
@@ -507,187 +718,150 @@
         ctx.fillStyle = bg;
         ctx.fillRect(0, 0, W, H);
 
-        // 金线外框
         ctx.strokeStyle = "rgba(191, 160, 101, 0.42)";
         ctx.lineWidth = 2;
-        ctx.strokeRect(22, 22, W - 44, H - 44);
-        ctx.strokeStyle = "rgba(191, 160, 101, 0.16)";
-        ctx.lineWidth = 1;
-        ctx.strokeRect(30, 30, W - 60, H - 60);
+        ctx.strokeRect(20, 20, W - 40, H - 40);
 
-        // 标题区
+        // 标题
         ctx.fillStyle = "#bfa065";
-        ctx.font = "600 15px 'Cinzel', 'Noto Serif SC', serif";
-        ctx.fillText("CSTG · CHACHAO 4-A-SIDE TACTICAL SCROLL", 56, 70);
+        ctx.font = "600 14px 'Cinzel', 'Noto Serif SC', serif";
+        ctx.fillText("CSTG · CHACHAO 4V4 TWO-TEAM TACTICAL BOARD", 48, 58);
         ctx.fillStyle = "#f2e6cf";
-        ctx.font = "700 36px 'Noto Serif SC', serif";
-        ctx.fillText(`茶超四人制战术阵型 · ${styleObj.name}`, 56, 114);
+        ctx.font = "700 32px 'Noto Serif SC', serif";
+        ctx.fillText(`茶超八人两队对阵 · 红队(${rStyle.name}) VS 蓝队(${bStyle.name})`, 48, 98);
 
-        // 左侧玄墨绿茵球场
-        const fx = 58, fy = 148, fw = 520, fh = 556;
-        const pitchGrad = ctx.createLinearGradient(fx, fy, fx, fy + fh);
-        pitchGrad.addColorStop(0, "#102119");
-        pitchGrad.addColorStop(0.5, "#142a1f");
-        pitchGrad.addColorStop(1, "#0d1b14");
+        // 横版全场玄墨绿茵
+        const fx = 48, fy = 122, fw = 1184, fh = 468;
+        const pitchGrad = ctx.createLinearGradient(fx, fy, fx + fw, fy);
+        pitchGrad.addColorStop(0, "#12241b");
+        pitchGrad.addColorStop(0.5, "#152d21");
+        pitchGrad.addColorStop(1, "#10211c");
         ctx.fillStyle = pitchGrad;
         ctx.fillRect(fx, fy, fw, fh);
 
-        ctx.strokeStyle = "rgba(191, 160, 101, 0.55)";
+        ctx.strokeStyle = "rgba(191, 160, 101, 0.52)";
         ctx.lineWidth = 2;
-        ctx.strokeRect(fx + 18, fy + 18, fw - 36, fh - 36);
-        // 中线与中圈
+        ctx.strokeRect(fx + 22, fy + 20, fw - 44, fh - 40);
+        // 中线 + 中圈
         ctx.beginPath();
-        ctx.moveTo(fx + 18, fy + fh / 2);
-        ctx.lineTo(fx + fw - 18, fy + fh / 2);
+        ctx.moveTo(fx + fw / 2, fy + 20);
+        ctx.lineTo(fx + fw / 2, fy + fh - 20);
         ctx.stroke();
         ctx.beginPath();
-        ctx.arc(fx + fw / 2, fy + fh / 2, 58, 0, Math.PI * 2);
+        ctx.arc(fx + fw / 2, fy + fh / 2, 62, 0, Math.PI * 2);
         ctx.stroke();
-        // 上下禁区
-        ctx.strokeRect(fx + fw / 2 - 110, fy + 18, 220, 76);
-        ctx.strokeRect(fx + fw / 2 - 110, fy + fh - 94, 220, 76);
+        // 左右禁区
+        ctx.strokeRect(fx + 22, fy + fh / 2 - 108, 124, 216);
+        ctx.strokeRect(fx + fw - 146, fy + fh / 2 - 108, 124, 216);
 
-        // 阵型连接金线（按当前实际拖动/布阵坐标实时连线）
-        const pOf = (k) => {
-          const pt = tacticsState.positions[k] || { px: 0.5, py: 0.5 };
-          return { x: fx + fw * pt.px, y: fy + fh * pt.py };
+        // 连线
+        const drawTeamLines = (team, tactic, color) => {
+          const p = team === "red" ? "R" : "B";
+          const pt = (k) => ({ x: fx + fw * tacticsState.positions[k].px, y: fy + fh * tacticsState.positions[k].py });
+          const gk = pt(`${p}_GK`), df = pt(`${p}_DF`), mf = pt(`${p}_MF`), fwPt = pt(`${p}_FW`);
+          const pairs = tactic === "counter" ? [[gk, df], [df, mf], [mf, fwPt]] : [[gk, df], [gk, mf], [df, mf], [df, fwPt], [mf, fwPt]];
+          ctx.strokeStyle = color;
+          ctx.setLineDash([6, 6]);
+          pairs.forEach(([a, b]) => {
+            ctx.beginPath();
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(b.x, b.y);
+            ctx.stroke();
+          });
+          ctx.setLineDash([]);
         };
-        const ptFW = pOf("FW"), ptMF = pOf("MF"), ptDF = pOf("DF"), ptGK = pOf("GK");
-        const linkPairs =
-          tacticsState.tactic === "counter"
-            ? [[ptFW, ptMF], [ptMF, ptDF], [ptDF, ptGK]]
-            : [[ptFW, ptMF], [ptFW, ptDF], [ptMF, ptDF], [ptMF, ptGK], [ptDF, ptGK]];
-        ctx.strokeStyle = "rgba(235, 226, 204, 0.28)";
-        ctx.setLineDash([6, 6]);
-        linkPairs.forEach(([a, b]) => {
-          ctx.beginPath();
-          ctx.moveTo(a.x, a.y);
-          ctx.lineTo(b.x, b.y);
-          ctx.stroke();
-        });
-        ctx.setLineDash([]);
+        drawTeamLines("red", tacticsState.redTactic, "rgba(218, 86, 72, 0.45)");
+        drawTeamLines("blue", tacticsState.blueTactic, "rgba(86, 178, 228, 0.45)");
 
-        // 绘制 4 位场上队员
-        for (const s of SLOTS.filter((x) => x.onField)) {
-          const curPos = tacticsState.positions[s.key] || { px: s.px, py: s.py };
-          const cx = fx + fw * curPos.px;
-          const cy = fy + fh * curPos.py;
+        // 8 名场上球员
+        for (const s of ON_FIELD_SLOTS) {
+          const cur = tacticsState.positions[s.key];
+          const cx = fx + fw * cur.px;
+          const cy = fy + fh * cur.py;
           const pid = tacticsState.lineup[s.key];
           const p = pid ? playerMap.get(pid) : null;
+          const ringColor = s.team === "red" ? "#ef5346" : "#3db8ff";
+          const glowColor = s.team === "red" ? "rgba(239, 83, 70, 0.72)" : "rgba(61, 184, 255, 0.72)";
           let img = null;
           if (allowImages && p && p.avatar) img = await loadImageSafe(p.avatar);
 
           ctx.save();
+          ctx.shadowColor = glowColor;
+          ctx.shadowBlur = 18;
           ctx.beginPath();
-          ctx.arc(cx, cy, 40, 0, Math.PI * 2);
-          ctx.fillStyle = p ? "#1b1611" : "rgba(16, 14, 11, 0.78)";
+          ctx.arc(cx, cy, 34, 0, Math.PI * 2);
+          ctx.fillStyle = "#14110d";
           ctx.fill();
-          ctx.lineWidth = 3;
-          ctx.strokeStyle = p ? "#e3c58a" : "rgba(191, 160, 101, 0.45)";
+          ctx.lineWidth = 3.5;
+          ctx.strokeStyle = ringColor;
           ctx.stroke();
+          ctx.shadowBlur = 0;
 
           if (img) {
             ctx.beginPath();
-            ctx.arc(cx, cy, 37, 0, Math.PI * 2);
+            ctx.arc(cx, cy, 31, 0, Math.PI * 2);
             ctx.clip();
-            const ratio = Math.max(74 / img.width, 74 / img.height);
+            const ratio = Math.max(62 / img.width, 62 / img.height);
             const dw = img.width * ratio, dh = img.height * ratio;
             ctx.drawImage(img, cx - dw / 2, cy - dh / 2, dw, dh);
           } else {
-            ctx.fillStyle = p ? "#9f271d" : "rgba(191, 160, 101, 0.18)";
+            ctx.fillStyle = s.team === "red" ? "rgba(159, 39, 29, 0.85)" : "rgba(38, 108, 152, 0.85)";
             ctx.beginPath();
-            ctx.arc(cx, cy, 35, 0, Math.PI * 2);
+            ctx.arc(cx, cy, 29, 0, Math.PI * 2);
             ctx.fill();
-            ctx.fillStyle = "#f6ead4";
-            ctx.font = "700 28px 'Noto Serif SC', serif";
+            ctx.fillStyle = "#f7ead4";
+            ctx.font = "700 24px 'Noto Serif SC', serif";
             ctx.textAlign = "center";
             ctx.textBaseline = "middle";
-            ctx.fillText(p ? p.seal : s.short, cx, cy + 2);
+            ctx.fillText(p ? p.seal : s.short, cx, cy + 1);
           }
           ctx.restore();
 
-          // 名牌
-          ctx.fillStyle = "rgba(11, 10, 8, 0.88)";
-          ctx.fillRect(cx - 72, cy + 45, 144, 28);
-          ctx.strokeStyle = "rgba(191, 160, 101, 0.5)";
+          ctx.fillStyle = "rgba(10, 9, 7, 0.9)";
+          ctx.fillRect(cx - 64, cy + 38, 128, 24);
+          ctx.strokeStyle = ringColor;
           ctx.lineWidth = 1;
-          ctx.strokeRect(cx - 72, cy + 45, 144, 28);
+          ctx.strokeRect(cx - 64, cy + 38, 128, 24);
           ctx.fillStyle = "#f3e7d0";
-          ctx.font = "700 15px 'Noto Serif SC', serif";
+          ctx.font = "700 13px 'Noto Serif SC', serif";
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
-          ctx.fillText(`${s.label} · ${p ? p.name : "待定"}`, cx, cy + 59);
+          ctx.fillText(`${s.fullLabel} · ${p ? p.name.slice(0, 5) : "待定"}`, cx, cy + 50);
         }
 
-        // 右侧信息面板（替补 + 战术 + 锐评）
-        const rx = 618, rw = 524;
-        ctx.fillStyle = "rgba(22, 18, 13, 0.9)";
-        ctx.fillRect(rx, fy, rw, 148);
-        ctx.strokeStyle = "rgba(191, 160, 101, 0.36)";
-        ctx.strokeRect(rx, fy, rw, 148);
-        ctx.fillStyle = "#bfa065";
+        // 底部替补 + 锐评栏
+        const by = 608, bh = 132;
+        ctx.fillStyle = "rgba(20, 16, 12, 0.92)";
+        ctx.fillRect(48, by, 1184, bh);
+        ctx.strokeStyle = "rgba(191, 160, 101, 0.34)";
+        ctx.strokeRect(48, by, 1184, bh);
+
+        const rSub = tacticsState.lineup.R_SUB ? playerMap.get(tacticsState.lineup.R_SUB) : null;
+        const bSub = tacticsState.lineup.B_SUB ? playerMap.get(tacticsState.lineup.B_SUB) : null;
+        ctx.textAlign = "left";
+        ctx.textBaseline = "top";
+        ctx.fillStyle = "#e06c60";
         ctx.font = "700 16px 'Noto Serif SC', serif";
-        ctx.textAlign = "left";
-        ctx.textBaseline = "top";
-        ctx.fillText("场边奇兵 · 替补席（1 人）", rx + 24, fy + 22);
-
-        const subPlayer = tacticsState.lineup.SUB ? playerMap.get(tacticsState.lineup.SUB) : null;
-        ctx.fillStyle = "#f2e6cf";
-        ctx.font = "700 28px 'Noto Serif SC', serif";
-        ctx.fillText(subPlayer ? `${subPlayer.name}  (DOUYU ${subPlayer.room || "茶超"})` : "暂未指定替补队员", rx + 24, fy + 62);
+        ctx.fillText(`红队替补：${rSub ? rSub.name : "待定"}`, 72, by + 20);
+        ctx.fillStyle = "#6bc0f0";
+        ctx.fillText(`蓝队替补：${bSub ? bSub.name : "待定"}`, 320, by + 20);
         ctx.fillStyle = "#bfa065";
-        ctx.font = "400 15px 'Noto Serif SC', serif";
-        ctx.fillText("赛制：茶超四人制足球（1前锋 · 1中场 · 1后卫 · 1门将 + 1替补）", rx + 24, fy + 106);
+        ctx.fillText(`寅教练 & 茶叔点评（${review.badge}）`, 600, by + 20);
 
-        // 战前锐评区
-        const cy2 = fy + 174, ch2 = 382;
-        ctx.fillStyle = "rgba(22, 18, 13, 0.9)";
-        ctx.fillRect(rx, cy2, rw, ch2);
-        ctx.strokeStyle = "rgba(191, 160, 101, 0.36)";
-        ctx.strokeRect(rx, cy2, rw, ch2);
-
-        // 朱砂战术印章
-        ctx.fillStyle = "#9f271d";
-        ctx.fillRect(rx + rw - 82, cy2 + 22, 56, 56);
-        ctx.strokeStyle = "#f2dfc0";
-        ctx.lineWidth = 1.5;
-        ctx.strokeRect(rx + rw - 77, cy2 + 27, 46, 46);
-        ctx.fillStyle = "#f7ead4";
-        ctx.font = "700 28px 'Noto Serif SC', serif";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText(styleObj.seal, rx + rw - 54, cy2 + 51);
-
-        ctx.textAlign = "left";
-        ctx.textBaseline = "top";
-        ctx.fillStyle = "#e3c58a";
-        ctx.font = "700 22px 'Noto Serif SC', serif";
-        ctx.fillText(`寅教练 & 茶叔战前锐评`, rx + 24, cy2 + 28);
-        ctx.fillStyle = "#9f271d";
-        ctx.font = "700 15px 'Noto Serif SC', serif";
-        ctx.fillText(`${styleObj.name} · ${review.badge}`, rx + 24, cy2 + 64);
-
-        // 自动换行绘制锐评正文
         ctx.fillStyle = "#ebe2cc";
-        ctx.font = "400 19px 'Noto Serif SC', serif";
-        const maxLineW = rw - 52;
-        let line = "", lineY = cy2 + 108;
+        ctx.font = "400 15px 'Noto Serif SC', serif";
+        let line = "", ly = by + 52;
         for (const ch of review.text) {
-          const test = line + ch;
-          if (ctx.measureText(test).width > maxLineW) {
-            ctx.fillText(line, rx + 24, lineY);
+          if (ctx.measureText(line + ch).width > 1136) {
+            ctx.fillText(line, 72, ly);
             line = ch;
-            lineY += 32;
+            ly += 24;
+            if (ly > by + bh - 20) break;
           } else {
-            line = test;
+            line += ch;
           }
         }
-        if (line) ctx.fillText(line, rx + 24, lineY);
-
-        // 底部署名
-        ctx.fillStyle = "rgba(191, 160, 101, 0.65)";
-        ctx.font = "500 14px 'Noto Serif SC', serif";
-        ctx.fillText("CSTG · 仓鼠特工 · 茶超足球训练营战术板", rx + 24, cy2 + ch2 - 36);
+        if (line && ly <= by + bh - 16) ctx.fillText(line, 72, ly);
 
         return canvas;
       }
@@ -698,18 +872,17 @@
         try {
           url = canvas.toDataURL("image/png");
         } catch (_) {
-          // file:// 协议下跨域保护回退至纯矢量玄墨印章版，保证 100% 可导出
           canvas = await drawBoard(false);
           url = canvas.toDataURL("image/png");
         }
         const a = document.createElement("a");
         a.href = url;
-        a.download = `CSTG_茶超四人制战术阵型_${styleObj.name}.png`;
+        a.download = `CSTG_茶超八人两队对阵_${rStyle.name}_vs_${bStyle.name}.png`;
         document.body.appendChild(a);
         a.click();
         a.remove();
         if (playChord) playChord([0, 2, 4]);
-        if (showToast) showToast("已导出高清四人制战术阵型图！");
+        if (showToast) showToast("已导出高清八人两队战术阵型图！");
       } catch (_) {
         if (showToast) showToast("导出失败，请稍后重试");
       }
@@ -723,7 +896,7 @@
           ? savedWheel.items
           : DEFAULT_WHEEL_ITEMS.map((x) => ({ ...x })),
       history: savedWheel && Array.isArray(savedWheel.history) ? savedWheel.history.slice(0, 12) : [],
-      angle: 0, // 弧度
+      angle: 0,
       spinning: false,
       lastResult: null
     };
@@ -768,7 +941,6 @@
       const n = items.length || 1;
       const arc = (Math.PI * 2) / n;
 
-      // 外圈玄墨金环阴影
       ctx.beginPath();
       ctx.arc(cx, cy, outerR + 6, 0, Math.PI * 2);
       ctx.fillStyle = "rgba(8, 7, 5, 0.9)";
@@ -783,7 +955,6 @@
         { fill: "#461511", text: "#f6e9d2" }
       ];
 
-      // 绘制各扇区（顶部 -Math.PI/2 为指针正上方）
       for (let i = 0; i < n; i++) {
         const start = wheelState.angle + i * arc - Math.PI / 2;
         const end = start + arc;
@@ -799,7 +970,6 @@
         ctx.strokeStyle = "rgba(191, 160, 101, 0.42)";
         ctx.stroke();
 
-        // 扇区文字
         const mid = start + arc / 2;
         ctx.save();
         ctx.translate(cx, cy);
@@ -814,7 +984,6 @@
         ctx.restore();
       }
 
-      // 装饰内金圈
       ctx.beginPath();
       ctx.arc(cx, cy, outerR - 4, 0, Math.PI * 2);
       ctx.lineWidth = 1.5;
@@ -853,7 +1022,7 @@
 
       if (sealEl) sealEl.textContent = entry.seal || "罚";
       titleEl.textContent = entry.title;
-      quoteEl.textContent = entry.quote || "水友自定义整活签条 · 愿赌服输！";
+      quoteEl.textContent = entry.quote || "水友自定义惩罚签条 · 愿赌服输！";
       if (sendBtn) sendBtn.disabled = false;
     }
 
@@ -949,8 +1118,6 @@
       const arc = (Math.PI * 2) / n;
       const targetIndex = Math.floor(Math.random() * n);
 
-      // 计算最终角度，使 targetIndex 扇区中点精准落于正上方指针处（0 弧度偏移）
-      // 扇区 i 在顶部指针处需满足: (angle + (i + 0.5) * arc) % (2π) ≈ 0
       const jitter = (Math.random() - 0.5) * arc * 0.62;
       const desiredMod = (((-(targetIndex + 0.5) * arc + jitter) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
       const currentMod = ((wheelState.angle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
@@ -966,7 +1133,6 @@
 
       function frame(now) {
         const p = Math.min(1, (now - t0) / duration);
-        // 五次缓出曲线，收尾干脆利落
         const ease = 1 - Math.pow(1 - p, 5);
         wheelState.angle = startAngle + totalDelta * ease;
         drawWheelCanvas();
@@ -1014,14 +1180,12 @@
     }
 
     function init() {
-      // 顶栏子模式切换
       document.querySelectorAll(".squad-mode-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
           switchSquadMode(btn.dataset.squadMode || "rating", false);
         });
       });
 
-      // 战术板交互
       const tSearch = document.getElementById("tactics-search");
       if (tSearch) {
         tSearch.addEventListener("input", (e) => {
@@ -1032,13 +1196,23 @@
 
       document.querySelectorAll(".tactics-style-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
+          const team = btn.dataset.team === "blue" ? "blue" : "red";
           const key = btn.dataset.tactic;
-          if (!TACTIC_STYLES[key]) return;
-          tacticsState.tactic = key;
-          tacticsState.positions = clonePositions(TACTIC_STYLES[key].positions);
+          if (!TEAM_TACTICS[key]) return;
+          if (team === "red") {
+            tacticsState.redTactic = key;
+            Object.entries(TEAM_TACTICS[key].red).forEach(([k, v]) => {
+              tacticsState.positions[k] = clampPos(v.px, v.py);
+            });
+          } else {
+            tacticsState.blueTactic = key;
+            Object.entries(TEAM_TACTICS[key].blue).forEach(([k, v]) => {
+              tacticsState.positions[k] = clampPos(v.px, v.py);
+            });
+          }
           persistTactics();
           renderTacticsPitchAndPanel();
-          if (playNote) playNote(392.0, 0.14, 0.03);
+          if (playNote) playNote(team === "red" ? 392.0 : 440.0, 0.14, 0.03);
         });
       });
 
@@ -1053,11 +1227,11 @@
           SLOTS.forEach((s, idx) => {
             tacticsState.lineup[s.key] = pool[idx] ? pool[idx].id : "";
           });
-          tacticsState.activeSlot = "FW";
+          tacticsState.activeSlot = "R_FW";
           persistTactics();
           renderTacticsAll();
           if (playChord) playChord([0, 2, 4]);
-          if (showToast) showToast("已随机点将 4 首发 + 1 替补！");
+          if (showToast) showToast("已随机分出红队 4+1 vs 蓝队 4+1！");
         });
       }
 
@@ -1065,11 +1239,11 @@
       if (clearBtn) {
         clearBtn.addEventListener("click", () => {
           SLOTS.forEach((s) => (tacticsState.lineup[s.key] = ""));
-          tacticsState.activeSlot = "FW";
+          tacticsState.activeSlot = "R_FW";
           persistTactics();
           renderTacticsAll();
           if (playNote) playNote(261.63, 0.14, 0.028);
-          if (showToast) showToast("已清空阵型");
+          if (showToast) showToast("已清空红蓝两队阵型");
         });
       }
 
@@ -1078,7 +1252,6 @@
         exportBtn.addEventListener("click", exportTacticsCard);
       }
 
-      // 惩罚签筒交互
       const spinBtn = document.getElementById("wheel-spin-btn");
       if (spinBtn) spinBtn.addEventListener("click", spinWheel);
 
