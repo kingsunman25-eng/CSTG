@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#070605" />
+  <title>CSTG · 仓鼠特工</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;600;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- 有机石印与残边宣纸 SVG 滤镜 -->
+  <svg class="svg-defs" aria-hidden="true">
+    <defs>
+      <filter id="seal-carve" x="-15%" y="-15%" width="130%" height="130%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.08" numOctaves="4" seed="7" result="noise" />
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="2.8" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+      <filter id="brush-edge" x="-8%" y="-18%" width="116%" height="136%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.04 0.16" numOctaves="3" seed="3" result="n" />
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="3.4" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+    </defs>
+  </svg>
+
+  <!-- WebGL 远山烟岚 + 余烬粒子 + 鼠标流金墨迹层 -->
+  <canvas id="bg-webgl" aria-hidden="true"></canvas>
+  <canvas id="ember-canvas" aria-hidden="true"></canvas>
+  <canvas id="cursor-trail-canvas" aria-hidden="true"></canvas>
+  <div class="vignette-overlay" aria-hidden="true"></div>
+
+  <!-- 游戏级自定义指针（玄墨流金仓鼠 + 缓动气环） -->
+  <div id="game-cursor" class="game-cursor" aria-hidden="true">
+    <div class="cursor-ring"></div>
+    <div class="cursor-core">
+      <svg class="hamster-cursor-svg" viewBox="0 0 36 36" width="34" height="34" aria-hidden="true">
+        <!-- 精准瞄准金锋尖点 (热点 2,2) -->
+        <path class="hm-tip" d="M1.5 1.5 L8.6 3.9 L5.7 5.7 L3.9 8.6 Z" />
+        <!-- 仓鼠本体（可随移动惯性微倾） -->
+        <g class="hm-body">
+          <!-- 双耳 -->
+          <circle class="hm-ear" cx="12.6" cy="11.6" r="4.1" />
+          <circle class="hm-ear-in" cx="12.6" cy="11.6" r="1.9" />
+          <circle class="hm-ear" cx="27.4" cy="11.6" r="4.1" />
+          <circle class="hm-ear-in" cx="27.4" cy="11.6" r="1.9" />
+          <!-- 鼓鼓仓鼠脸廓 -->
+          <path class="hm-head" d="M11 17 C11 11.8 15 9.8 20 9.8 C25 9.8 29 11.8 29 17 C31.4 18.8 31.8 23.2 29.2 26.2 C26.8 28.8 23.8 29.6 20 29.6 C16.2 29.6 13.2 28.8 10.8 26.2 C8.2 23.2 8.6 18.8 11 17 Z" />
+          <!-- 额纹 -->
+          <path class="hm-mark" d="M20 11.5 L20 14.1 M17.8 12.4 L18.4 14.1 M22.2 12.4 L21.6 14.1" />
+          <!-- 双颊 -->
+          <ellipse class="hm-cheek" cx="13.2" cy="22.8" rx="2.3" ry="1.45" />
+          <ellipse class="hm-cheek" cx="26.8" cy="22.8" rx="2.3" ry="1.45" />
+          <!-- 灵瞳 -->
+          <circle class="hm-eye" cx="16.2" cy="18.6" r="1.75" />
+          <circle class="hm-glint" cx="15.7" cy="18" r="0.58" />
+          <circle class="hm-eye" cx="23.8" cy="18.6" r="1.75" />
+          <circle class="hm-glint" cx="23.3" cy="18" r="0.58" />
+          <!-- 鼻尖与胡须 -->
+          <ellipse class="hm-nose" cx="20" cy="21.4" rx="1.55" ry="1.1" />
+          <path class="hm-mouth" d="M17.8 23.6 Q19 24.8 20 23.3 Q21 24.8 22.2 23.6" />
+          <path class="hm-whisker" d="M9.6 21.1 L6.4 20.4 M9.8 23.4 L6.7 24.0 M30.4 21.1 L33.6 20.4 M30.2 23.4 L33.3 24.0" />
+        </g>
+      </svg>
+    </div>
+  </div>
+
+  <!-- 游戏级无边框悬浮顶栏 -->
+  <header class="bmw-header">
+    <button class="brand-emblem interactive" data-view="gate" aria-label="返回山门">
+      <span class="carved-seal-svg" aria-hidden="true">
+        <svg viewBox="0 0 44 44" width="38" height="38">
+          <g filter="url(#seal-carve)">
+            <rect x="3" y="3" width="38" height="38" rx="3" fill="#9f271d" />
+            <rect x="6.5" y="6.5" width="31" height="31" rx="1.5" fill="none" stroke="#f2dfc0" stroke-width="1.4" stroke-opacity="0.72" />
+          </g>
+          <text x="22" y="29" text-anchor="middle" fill="#f7ead4" font-family="'Ma Shan Zheng', serif" font-size="22">仓</text>
+        </svg>
+      </span>
+      <span class="brand-text">
+        <span class="brand-en">CSTG</span>
+        <span class="brand-cn">仓鼠特工</span>
+      </span>
+    </button>
+
+    <nav class="main-nav" aria-label="主卷目导航">
+      <button class="nav-item interactive active" data-view="gate"><span>山门</span></button>
+      <span class="nav-diamond" aria-hidden="true"></span>
+      <button class="nav-item interactive" data-view="roster"><span>披挂</span></button>
+      <span class="nav-diamond" aria-hidden="true"></span>
+      <button class="nav-item interactive" data-view="squad"><span>团播</span></button>
+      <span class="nav-diamond" aria-hidden="true"></span>
+      <button class="nav-item interactive" data-view="chronicle"><span>修行</span></button>
+      <span class="nav-diamond" aria-hidden="true"></span>
+      <button class="nav-item interactive" data-view="lore"><span>影神图</span></button>
+      <span class="nav-diamond" aria-hidden="true"></span>
+      <button class="nav-item interactive" data-view="pass"><span>水友留言板</span></button>
+    </nav>
+
+    <div class="header-actions">
+      <div class="hud-audio-group">
+        <button id="audio-toggle" class="hud-audio-btn interactive" title="开启/静音 BGM (M)" aria-label="开启或静音背景音乐">
+          <span class="qin-bars" aria-hidden="true">
+            <i></i><i></i><i></i>
+          </span>
+          <span id="audio-label" class="hud-audio-text">静默</span>
+        </button>
+        <button id="bgm-next" class="hud-next-btn interactive" title="切换下一首 BGM (N)" aria-label="切换下一首背景音乐">
+          <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">
+            <path d="M2.5 3.2L8.8 8L2.5 12.8V3.2ZM9.2 3.2L13.5 6.5V3.4H14.7V12.6H13.5V9.5L9.2 12.8V3.2Z" fill="currentColor" />
+          </svg>
+        </button>
+      </div>
+      <span class="nav-diamond" aria-hidden="true"></span>
+      <button id="maker-seal-btn" class="maker-seal-btn interactive" title="个人简历（赵亮 / 北黯南明）" aria-label="查看制作人个人简历">
+        <span class="maker-seal-svg" aria-hidden="true">
+          <svg viewBox="0 0 44 44" width="32" height="32">
+            <g filter="url(#seal-carve)">
+              <rect x="3" y="3" width="38" height="38" rx="3" fill="#9f271d" />
+              <rect x="6.5" y="6.5" width="31" height="31" rx="1.5" fill="none" stroke="#f2dfc0" stroke-width="1.4" stroke-opacity="0.78" />
+            </g>
+            <text x="22" y="29" text-anchor="middle" fill="#f7ead4" font-family="'Ma Shan Zheng', serif" font-size="22">制</text>
+          </svg>
+        </span>
+      </button>
+    </div>
+  </header>
+
+  <!-- 主视口容器 -->
+  <main class="bmw-main">
+    <!-- 1. 山门 -->
+    <section id="view-gate" class="view-section active" aria-label="山门">
+      <div class="gate-founders-bg" aria-hidden="true">
+        <div id="gate-founders-frame" class="gate-founders-frame">
+          <img id="gate-founders-img" class="gate-founders-img" src="./rsh1440.webp" alt="CSTG 三巨头合照" />
+          <div class="gate-founders-veil"></div>
+        </div>
+      </div>
+      <div class="gate-layout">
+        <div class="gate-eyebrow">HAMSTER SPECIAL AGENTS · CSTG · EST. 2015</div>
+        <h1 class="gate-title">CSTG · 仓鼠特工</h1>
+        <div class="gold-brush-divider" aria-hidden="true"></div>
+        <p class="gate-slogan">安个窝，抱团搞实惠，聚拢整活，拉兄弟一把。</p>
+        <p class="gate-sub">
+          始于 2015 津门说书 71415，扬名 2019 《ATLAS》K4 三十三昼夜孤岛血战，<br />
+          2026 名人堂加冕、郎团 S1 绝密行动与茶超绿茵——39 位核验成员在此集结。
+        </p>
+
+        <div class="gate-cta-row">
+          <button class="game-btn-primary interactive" data-goto="roster"><span>踏入披挂点将</span></button>
+          <button class="game-btn-ghost interactive" data-goto="squad"><span>直入茶超评分榜</span></button>
+        </div>
+
+        <div class="gate-portals">
+          <button class="portal-card tilt-card interactive" data-goto="roster">
+            <span class="corner-tl"></span><span class="corner-br"></span>
+            <span class="portal-num">壹</span>
+            <span class="portal-title">披挂点将 · 39 位</span>
+            <span class="portal-desc">三巨头玄墨流金图腾 × 全员斗鱼真容直达</span>
+          </button>
+          <button class="portal-card tilt-card interactive" data-goto="squad">
+            <span class="corner-tl"></span><span class="corner-br"></span>
+            <span class="portal-num">贰</span>
+            <span class="portal-title">团播 · 茶超评分榜</span>
+            <span class="portal-desc">虎扑体实时打分 × 五星分布 × 水友神评「亮了」</span>
+          </button>
+          <button class="portal-card tilt-card interactive" data-goto="chronicle">
+            <span class="corner-tl"></span><span class="corner-br"></span>
+            <span class="portal-num">叁</span>
+            <span class="portal-title">来世今生 · 2015—2026</span>
+            <span class="portal-desc">六卷星轨 × 七卷《影神图》古卷实录</span>
+          </button>
+        </div>
+
+        <div class="gate-ext-links">
+          <a class="interactive" href="https://cstg.fans/" target="_blank" rel="noopener">cstg.fans 实时名录</a>
+          <span class="sep">◆</span>
+          <a class="interactive" href="https://yuba.douyu.com/discussion/561/posts" target="_blank" rel="noopener">寅子斗鱼鱼吧</a>
+          <span class="sep">◆</span>
+          <a class="interactive" href="https://yuba.douyu.com/discussion/7466/posts" target="_blank" rel="noopener">抹茶鱼吧 · 茶超</a>
+          <span class="sep">◆</span>
+          <a class="interactive" href="https://cstg.fans/monitor?topic=320s1" target="_blank" rel="noopener">团播实时监控</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 披挂（无右侧属性栏、无分队、无名字下方介绍） -->
+    <section id="view-roster" class="view-section" aria-label="披挂点将">
+      <div class="calli-watermark" aria-hidden="true">披掛</div>
+      <div class="roster-layout">
+        <aside class="roster-sidebar">
+          <div class="roster-head">
+            <div class="roster-head-top">
+              <h2 class="roster-heading">披挂点将</h2>
+              <span id="roster-count" class="roster-count">39 位</span>
+            </div>
+            <div class="roster-search-wrap">
+              <input id="roster-search" class="roster-search interactive" type="text" placeholder="寻名号 / 房号..." autocomplete="off" />
+            </div>
+          </div>
+          <div id="roster-list" class="roster-list" role="listbox" aria-label="CSTG 成员名单"></div>
+        </aside>
+
+        <div class="roster-stage">
+          <div class="stage-topbar">
+            <div class="stage-identity">
+              <div class="stage-name-row">
+                <h2 id="stage-name" class="stage-name">寅子</h2>
+                <span id="stage-role-pill" class="stage-role-tag">老大 · 仓鼠 / 灵猴</span>
+              </div>
+            </div>
+            <button id="scroll-mode-btn" class="game-btn-ghost sm interactive"><span>展开《影神图》古卷</span></button>
+          </div>
+
+          <div id="stage-ink-view" class="stage-canvas-box tilt-stage">
+            <div id="stage-totem-wrap" class="stage-totem-wrap">
+              <div id="stage-totem-bg" class="stage-totem-bg" aria-hidden="true"></div>
+              <img id="stage-totem-img" class="stage-totem-img" alt="图腾立绘" />
+              <div class="stage-vignette"></div>
+            </div>
+            <div id="stage-crest-wrap" class="stage-crest-wrap hidden"></div>
+            <div class="stage-caption-bar">
+              <p id="stage-bio" class="stage-bio"></p>
+            </div>
+          </div>
+
+          <div id="stage-scroll-view" class="stage-scroll-box hidden">
+            <div class="scroll-paper">
+              <div class="scroll-left">
+                <div id="scroll-seal" class="scroll-big-seal">猴</div>
+                <div id="scroll-totem-label" class="scroll-totem-label">齐天灵猴 · 披甲仓鼠</div>
+              </div>
+              <div class="scroll-body">
+                <div class="scroll-chapter">影神录 · CSTG 列传</div>
+                <h3 id="scroll-name" class="scroll-name">寅子</h3>
+                <blockquote id="scroll-quote" class="scroll-quote"></blockquote>
+                <p id="scroll-bio" class="scroll-bio"></p>
+              </div>
+            </div>
+          </div>
+
+          <div class="stage-bottombar">
+            <div id="stage-tags" class="stage-tags"></div>
+            <div class="stage-links">
+              <a class="link-subtle interactive" href="https://yuba.douyu.com/discussion/561/posts" target="_blank" rel="noopener">前往寅子鱼吧</a>
+              <a id="stage-room-cta" class="game-btn-primary sm interactive" href="https://www.douyu.com/71415" target="_blank" rel="noopener"><span>直达斗鱼 71415</span></a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 团播篇（茶超 · 评分双榜 / 四人制战术沙盘 / 玄墨惩罚签筒） -->
+    <section id="view-squad" class="view-section" aria-label="茶超团播">
+      <div class="calli-watermark" aria-hidden="true">茶超</div>
+      <div class="squad-shell">
+        <div class="squad-modebar" role="tablist" aria-label="茶超团播玩法切换">
+          <div class="squad-mode-tabs">
+            <button type="button" class="squad-mode-btn interactive active" role="tab" aria-selected="true" data-squad-mode="rating">评分双榜</button>
+            <span class="meta-diamond" aria-hidden="true">◆</span>
+            <button type="button" class="squad-mode-btn interactive" role="tab" aria-selected="false" data-squad-mode="tactics">四人制战术沙盘</button>
+            <span class="meta-diamond" aria-hidden="true">◆</span>
+            <button type="button" class="squad-mode-btn interactive" role="tab" aria-selected="false" data-squad-mode="wheel">惩罚签筒转盘</button>
+          </div>
+          <span class="squad-mode-hint">24 位官方参赛队员 · 10 大鱼吧名场面 · 四人制绿茵沙盘</span>
+        </div>
+
+        <!-- 模式一：人物评分榜 & 事件榜 -->
+        <div id="squad-pane-rating" class="hupu-layout">
+        <!-- 左侧：虎扑体茶超评分榜单 -->
+        <aside class="hupu-sidebar">
+          <div class="hupu-side-head">
+            <div class="roster-head-top">
+              <h2 id="hupu-board-heading" class="roster-heading">人物评分榜</h2>
+              <span id="hupu-total-count" class="roster-count">24 位队员</span>
+            </div>
+            <div class="roster-search-wrap">
+              <input id="hupu-search" class="roster-search interactive" type="text" placeholder="寻参赛队员 / 房号..." autocomplete="off" />
+            </div>
+            <div class="hupu-filter-row" role="tablist" aria-label="切换茶超榜单">
+              <button type="button" class="hupu-filter-btn interactive active" role="tab" aria-selected="true" data-filter="player">人物评分榜</button>
+              <button type="button" class="hupu-filter-btn interactive" role="tab" aria-selected="false" data-filter="moment">事件榜</button>
+            </div>
+            <div class="hupu-sort-row" aria-label="榜单排序">
+              <span class="hupu-sort-label">排序</span>
+              <button type="button" class="hupu-sort-btn interactive active" data-sort="score">高分榜</button>
+              <span class="meta-diamond" aria-hidden="true">◆</span>
+              <button type="button" class="hupu-sort-btn interactive" data-sort="hot">热评榜</button>
+              <span class="meta-diamond" aria-hidden="true">◆</span>
+              <button type="button" class="hupu-sort-btn interactive" data-sort="default">综合序</button>
+            </div>
+          </div>
+
+          <div id="hupu-list" class="hupu-list" role="listbox" aria-label="茶超虎扑评分对象列表"></div>
+        </aside>
+
+        <!-- 右侧：虎扑详情主舞台（大字均分 + 5星分布 + 我来打分留评 + 神评亮了区） -->
+        <div class="hupu-stage">
+          <div class="hupu-topbar">
+            <div>
+              <div id="squad-badge" class="section-kicker"></div>
+              <div class="squad-title-row">
+                <h2 id="squad-title" class="squad-title">茶超 · 人物评分榜</h2>
+                <span id="squad-subtitle" class="stage-role-tag"></span>
+              </div>
+            </div>
+            <div id="squad-seal" class="squad-seal-stamp">队员</div>
+          </div>
+
+          <div class="hupu-scroll-body">
+            <!-- 1. 评分英雄卡片（主体信息 + 虎扑大字均分 + 五星柱状分布） -->
+            <div id="hupu-hero" class="hupu-hero"></div>
+
+            <!-- 2. 交互式打分与发表神评 -->
+            <div class="hupu-rate-box">
+              <div class="hupu-rate-top">
+                <span class="hupu-section-label">我来打分</span>
+                <div id="hupu-star-picker" class="hupu-star-picker" role="radiogroup" aria-label="选择星级打分"></div>
+                <span id="hupu-rate-verdict" class="hupu-rate-verdict">轻点星芒给出你的虎扑评分</span>
+              </div>
+              <form id="hupu-comment-form" class="hupu-comment-form">
+                <input id="hupu-nick-input" class="hupu-nick-input interactive" type="text" maxlength="14" placeholder="水友名号（选填）" autocomplete="off" />
+                <input id="hupu-text-input" class="hupu-text-input interactive" type="text" maxlength="140" placeholder="写一句虎扑神评，发表后支持水友点「亮了」..." autocomplete="off" />
+                <button type="submit" class="game-btn-primary sm interactive"><span>发表评语</span></button>
+              </form>
+            </div>
+
+            <!-- 3. 虎扑神评区（按亮了 / 按最新 + 实时点亮交互） -->
+            <div class="hupu-comments-wrap">
+              <div class="hupu-comments-head">
+                <div class="hupu-comments-title-row">
+                  <h3 class="hupu-comments-title">水友神评</h3>
+                  <span id="hupu-comments-count" class="roster-count">0 条</span>
+                </div>
+                <div class="hupu-comment-sort">
+                  <button type="button" class="hupu-csort-btn interactive active" data-csort="lights">按亮了</button>
+                  <span class="meta-diamond" aria-hidden="true">◆</span>
+                  <button type="button" class="hupu-csort-btn interactive" data-csort="latest">按最新</button>
+                </div>
+              </div>
+              <div id="hupu-comments-list" class="hupu-comments-list"></div>
+            </div>
+          </div>
+
+          <div class="squad-footer">
+            <div id="squad-links" class="squad-links"></div>
+          </div>
+        </div>
+        </div>
+
+        <!-- 模式二：四人制足球战术沙盘（1前锋·1中场·1后卫·1门将 + 1替补） -->
+        <div id="squad-pane-tactics" class="tactics-layout hidden">
+          <aside class="tactics-sidebar">
+            <div class="tactics-side-head">
+              <div class="roster-head-top">
+                <h2 class="roster-heading">茶超点将台</h2>
+                <span id="tactics-filled-count" class="roster-count">已布阵 0 / 5</span>
+              </div>
+              <div class="roster-search-wrap">
+                <input id="tactics-search" class="roster-search interactive" type="text" placeholder="寻 24 位参赛队员 / 房号..." autocomplete="off" />
+              </div>
+              <div id="tactics-active-hint" class="tactics-active-hint">当前点将阵位：【前锋 · 锋芒破阵】</div>
+            </div>
+            <div id="tactics-roster-list" class="tactics-roster-list"></div>
+          </aside>
+
+          <div class="tactics-stage">
+            <div class="hupu-topbar">
+              <div>
+                <div class="section-kicker">CHACHAO 4-A-SIDE · 1前锋 · 1中场 · 1后卫 · 1门将 + 1替补</div>
+                <div class="squad-title-row">
+                  <h2 class="squad-title">茶超 · 四人制战术沙盘</h2>
+                  <span class="stage-role-tag">点击点将 · 球场头像可自由拖动摆位</span>
+                </div>
+              </div>
+              <div class="tactics-top-actions">
+                <button type="button" id="tactics-random-btn" class="game-btn-ghost sm interactive"><span>随机点将</span></button>
+                <button type="button" id="tactics-clear-btn" class="game-btn-ghost sm interactive"><span>清空阵型</span></button>
+                <button type="button" id="tactics-export-btn" class="game-btn-primary sm interactive"><span>导出阵型图</span></button>
+              </div>
+            </div>
+
+            <div class="tactics-workspace">
+              <div class="tactics-pitch" aria-label="四人制绿茵球场阵型">
+                <svg class="tactics-pitch-svg" viewBox="0 0 420 520" preserveAspectRatio="none" aria-hidden="true">
+                  <rect x="14" y="14" width="392" height="492" rx="4" fill="none" stroke="rgba(191,160,101,0.42)" stroke-width="1.6" />
+                  <line x1="14" y1="260" x2="406" y2="260" stroke="rgba(191,160,101,0.34)" stroke-width="1.4" />
+                  <circle cx="210" cy="260" r="54" fill="none" stroke="rgba(191,160,101,0.34)" stroke-width="1.4" />
+                  <circle cx="210" cy="260" r="3" fill="rgba(235,226,204,0.65)" />
+                  <rect x="115" y="14" width="190" height="72" fill="none" stroke="rgba(191,160,101,0.34)" stroke-width="1.4" />
+                  <rect x="115" y="434" width="190" height="72" fill="none" stroke="rgba(191,160,101,0.34)" stroke-width="1.4" />
+                  <rect x="165" y="6" width="90" height="10" fill="none" stroke="rgba(235,226,204,0.45)" stroke-width="1.4" />
+                  <rect x="165" y="504" width="90" height="10" fill="none" stroke="rgba(235,226,204,0.45)" stroke-width="1.4" />
+                  <g id="tactics-formation-links"></g>
+                </svg>
+                <div class="tactics-pitch-label top">进攻方向 ▲</div>
+                <div class="tactics-pitch-label bottom">本方球门</div>
+                <div id="tactics-pitch-nodes" class="tactics-pitch-nodes"></div>
+              </div>
+
+              <div class="tactics-panel">
+                <div class="tactics-card-box">
+                  <div class="tactics-box-head">
+                    <span class="hupu-section-label">场边奇兵 · 替补席（1 人）</span>
+                    <span class="tactics-sub-note">点击阵位可指定或撤换</span>
+                  </div>
+                  <div id="tactics-bench-slot" class="tactics-bench-slot"></div>
+                </div>
+
+                <div class="tactics-card-box">
+                  <div class="tactics-box-head">
+                    <span class="hupu-section-label">阵法心诀 · 战术风格</span>
+                  </div>
+                  <div class="tactics-style-grid">
+                    <button type="button" class="tactics-style-btn interactive active" data-tactic="bus" aria-pressed="true">
+                      <span class="ts-name">寅式摆大巴</span>
+                      <span class="ts-desc">己方半场三人铁桶阵</span>
+                    </button>
+                    <button type="button" class="tactics-style-btn interactive" data-tactic="blitz" aria-pressed="false">
+                      <span class="ts-name">疯狗逼抢流</span>
+                      <span class="ts-desc">前场三人高位压迫</span>
+                    </button>
+                    <button type="button" class="tactics-style-btn interactive" data-tactic="counter" aria-pressed="false">
+                      <span class="ts-name">读秒绝杀阵</span>
+                      <span class="ts-desc">纵贯中轴一剑封喉</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="tactics-card-box tactics-coach-box">
+                  <div class="tactics-coach-head">
+                    <div>
+                      <div class="hupu-section-label">寅教练 &amp; 茶叔战前锐评</div>
+                      <span id="tactics-coach-badge" class="tactics-coach-badge">待点将 · 0 / 5</span>
+                    </div>
+                    <div id="tactics-coach-seal" class="tactics-coach-seal">阵</div>
+                  </div>
+                  <p id="tactics-coach-text" class="tactics-coach-text"></p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 模式三：茶超惩罚签筒 · 玄墨八卦转盘 -->
+        <div id="squad-pane-wheel" class="wheel-layout hidden">
+          <div class="wheel-stage">
+            <div class="wheel-topbar">
+              <div>
+                <div class="section-kicker">CSTG · 7466 YUBA PUNISHMENT WHEEL</div>
+                <div class="squad-title-row">
+                  <h2 class="squad-title">茶超 · 玄墨惩罚签筒</h2>
+                  <span class="stage-role-tag">鲱鱼罐头 · 蓝纹奶酪 · 苦瓜豆汁 · 折返跑 · 住帐篷</span>
+                </div>
+              </div>
+              <div class="squad-seal-stamp">签筒</div>
+            </div>
+
+            <div class="wheel-arena">
+              <div class="wheel-wrap">
+                <div class="wheel-pointer" aria-hidden="true">▼</div>
+                <canvas id="punish-wheel-canvas" width="400" height="400"></canvas>
+                <button type="button" id="wheel-spin-btn" class="wheel-spin-btn interactive" aria-label="转动茶超惩罚签筒">
+                  <span>抽</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="wheel-result-card">
+              <div id="wheel-result-seal" class="wheel-result-seal">签</div>
+              <div class="wheel-result-body">
+                <h3 id="wheel-result-title" class="wheel-result-title">点击中央「抽」字抽取本轮惩罚</h3>
+                <p id="wheel-result-quote" class="wheel-result-quote">纯惩罚池已就绪，支持右侧勾选开关或自定义新增惩罚签条</p>
+              </div>
+              <button type="button" id="wheel-send-dm-btn" class="game-btn-ghost sm interactive" disabled><span>发到弹幕墙</span></button>
+            </div>
+          </div>
+
+          <aside class="wheel-control">
+            <div class="wheel-ctrl-head">
+              <div class="roster-head-top">
+                <h3 class="roster-heading">玄墨签条池</h3>
+                <span id="wheel-enabled-count" class="roster-count">已启用 10 / 10</span>
+              </div>
+              <form id="wheel-add-form" class="wheel-add-form">
+                <input id="wheel-add-input" class="roster-search interactive" type="text" maxlength="20" placeholder="输入新惩罚词条..." autocomplete="off" />
+                <button type="submit" class="game-btn-primary sm interactive"><span>添签</span></button>
+              </form>
+              <div class="wheel-ctrl-actions">
+                <span class="tactics-sub-note">勾选决定转盘包含哪些签条</span>
+                <button type="button" id="wheel-reset-btn" class="hupu-inline-action interactive">恢复默认</button>
+              </div>
+            </div>
+
+            <div id="wheel-pool-list" class="wheel-pool-list"></div>
+
+            <div class="wheel-history-box">
+              <div class="hupu-section-label">今日签录</div>
+              <div id="wheel-history-list" class="wheel-history-list"></div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. 修行 -->
+    <section id="view-chronicle" class="view-section" aria-label="CSTG 来世今生">
+      <div class="calli-watermark" aria-hidden="true">修行</div>
+      <div class="section-shell">
+        <div class="section-header">
+          <span class="section-kicker">CHRONICLES OF CSTG · 2015—2026</span>
+          <h2 class="section-title">CSTG 来世今生 · 六卷星轨编年史</h2>
+        </div>
+        <div id="chronicle-track" class="chronicle-track"></div>
+        <div id="chronicle-detail" class="chronicle-detail"></div>
+      </div>
+    </section>
+
+    <!-- 5. 影神图 -->
+    <section id="view-lore" class="view-section" aria-label="影神图">
+      <div class="calli-watermark" aria-hidden="true">遊記</div>
+      <div class="section-shell">
+        <div class="section-header">
+          <span class="section-kicker">THE SCROLL OF CSTG</span>
+          <h2 class="section-title">《影神图》· 仓鼠特工纪事</h2>
+        </div>
+        <div class="lore-layout">
+          <div id="lore-tabs" class="lore-tabs"></div>
+          <article id="lore-scroll" class="lore-scroll-paper"></article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. 水友留言板（三位老板合影 + 全屏弹幕飘屏） -->
+    <section id="view-pass" class="view-section guestbook-view" aria-label="CSTG 水友留言板">
+      <div class="gb-bg" aria-hidden="true">
+        <img class="gb-bg-img" src="./rsh1440.webp" alt="CSTG 三位老板合影" />
+        <div class="gb-bg-veil"></div>
+      </div>
+      <div class="calli-watermark" aria-hidden="true">留墨</div>
+
+      <div id="danmaku-stage" class="danmaku-stage" aria-live="polite"></div>
+
+      <div class="gb-top-title">
+        <span class="section-kicker">CSTG · TEN YEARS TOGETHER</span>
+        <h2 class="gb-heading">水友留言板 · 弹幕飘屏墙</h2>
+      </div>
+
+      <div class="gb-dock">
+        <div class="gb-color-picker" id="dm-color-group" role="radiogroup" aria-label="选择弹幕墨色">
+          <button type="button" class="dm-color-dot gold interactive active" data-color="gold" title="流金墨"></button>
+          <button type="button" class="dm-color-dot paper interactive" data-color="paper" title="宣纸白"></button>
+          <button type="button" class="dm-color-dot crimson interactive" data-color="crimson" title="朱砂红"></button>
+        </div>
+        <form id="danmaku-form" class="gb-form">
+          <input id="danmaku-input" class="interactive" type="text" maxlength="54" placeholder="发一条弹幕飘屏，留下给三位老板与 CSTG 的话..." />
+          <button type="submit" class="game-btn-primary sm interactive"><span>发射弹幕</span></button>
+        </form>
+        <button type="button" id="dm-toggle-btn" class="game-btn-ghost sm interactive" title="暂停或开启弹幕飘屏"><span>暂停飘屏</span></button>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <!-- 个人精简简历弹窗 -->
+  <div id="maker-modal" class="maker-modal hidden" role="dialog" aria-modal="true" aria-labelledby="maker-title">
+    <div class="maker-backdrop" data-maker-close="true"></div>
+    <div class="maker-card maker-resume-card">
+      <span class="maker-corner tl" aria-hidden="true"></span>
+      <span class="maker-corner tr" aria-hidden="true"></span>
+      <span class="maker-corner bl" aria-hidden="true"></span>
+      <span class="maker-corner br" aria-hidden="true"></span>
+
+      <div class="maker-head">
+        <div class="maker-head-left">
+          <span class="maker-seal-lg" aria-hidden="true">
+            <svg viewBox="0 0 44 44" width="42" height="42">
+              <g filter="url(#seal-carve)">
+                <rect x="3" y="3" width="38" height="38" rx="3" fill="#9f271d" />
+                <rect x="6.5" y="6.5" width="31" height="31" rx="1.5" fill="none" stroke="#f2dfc0" stroke-width="1.4" stroke-opacity="0.78" />
+              </g>
+              <text x="22" y="29.5" text-anchor="middle" fill="#f7ead4" font-family="'Ma Shan Zheng', serif" font-size="23">制</text>
+            </svg>
+          </span>
+          <div>
+            <div class="maker-kicker">PERSONAL RESUME · 个人精简简历</div>
+            <h2 id="maker-title" class="maker-name">赵亮 <span class="maker-sep">·</span> <span class="maker-alias">北黯南明</span></h2>
+          </div>
+        </div>
+        <button id="maker-close-btn" class="maker-close interactive" aria-label="关闭个人精简简历">✕</button>
+      </div>
+
+      <div class="maker-meta-row">
+        <div class="maker-meta-item"><span class="mk-label">求职意向</span><span class="mk-val">宣传 / 运营 / 助理</span></div>
+        <div class="maker-meta-item"><span class="mk-label">手机</span><span class="mk-val latin">18612559526</span></div>
+        <div class="maker-meta-item"><span class="mk-label">微信</span><span class="mk-val latin">ZL-John</span></div>
+      </div>
+
+      <div class="resume-sections">
+        <div class="resume-sec">
+          <div class="resume-sec-title">个人简介</div>
+          <p class="resume-sec-lead">
+            五年 ToB 销售背景，口齿清晰、重执行闭环；CSTG 十年老水友，熟知三位老板老梗与团里每位妹妹特点，有分寸、零磨合直接上手。
+          </p>
+        </div>
+
+        <div class="resume-sec">
+          <div class="resume-sec-title">履历与核心能力</div>
+          <ul class="resume-list">
+            <li><strong>五年 ToB 销售经验</strong>：擅长商务对接、对外沟通与多线项目统筹落地，抗压能扛事。</li>
+            <li><strong>纯本地 AI 制作</strong>：0 成本纯离线产出海报、AI 宣传片与规则短片，流程可控、保密安全。</li>
+            <li><strong>独立前端建站</strong>：0 后端成本开发互动官网与直播道具（评分双榜、战术沙盘、惩罚签筒、弹幕墙）。</li>
+          </ul>
+        </div>
+
+        <div class="resume-two-col">
+          <div class="resume-sec">
+            <div class="resume-sec-title">代表作品</div>
+            <p class="resume-sec-text">CSTG 定制官网（即本站）<br />《我画我猜》4K 60 帧规则宣传样片</p>
+          </div>
+          <div class="resume-sec">
+            <div class="resume-sec-title">体育与游戏特长</div>
+            <p class="resume-sec-text">精通足球、篮球<br />DOTA2 传奇 · CS 双端 S</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./config.js"></script>
+  <script src="./chachao_posters/manifest.js"></script>
+  <script src="./chachao-arena.js"></script>
+  <script src="./squad-stage.js"></script>
+  <script src="./app.js"></script>
+  <script>
+    (function () {
+      const btn = document.getElementById('maker-seal-btn');
+      const modal = document.getElementById('maker-modal');
+      if (!btn || !modal) return;
+      const openModal = () => modal.classList.remove('hidden');
+      const closeModal = () => modal.classList.add('hidden');
+      const showTip = (msg) => {
+        const toast = document.getElementById('toast');
+        if (!toast) return;
+        toast.textContent = msg;
+        toast.classList.remove('hidden');
+        clearTimeout(toast._makerTimer);
+        toast._makerTimer = setTimeout(() => toast.classList.add('hidden'), 2200);
+      };
+      btn.addEventListener('click', openModal);
+      modal.querySelectorAll('[data-maker-close="true"], #maker-close-btn').forEach((el) => {
+        el.addEventListener('click', closeModal);
+      });
+      modal.querySelectorAll('[data-maker-copy]').forEach((el) => {
+        el.addEventListener('click', () => {
+          const val = el.getAttribute('data-maker-copy');
+          const label = el.getAttribute('data-maker-label') || val;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(val).then(() => showTip('已复制 ' + label));
+          } else {
+            showTip(label);
+          }
+        });
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !modal.classList.contains('hidden')) closeModal();
+      });
+    })();
+  </script>
+</body>
+</html>
