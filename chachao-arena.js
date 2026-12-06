@@ -253,13 +253,22 @@
       return afterKey;
     }
 
-    function updateFormationLinksSvg() {
-      const svgLinks = document.getElementById("tactics-formation-links");
-      if (!svgLinks) return;
-      const pos = tacticsState.positions;
-      const toPt = (k) => ({ x: pos[k].px * 720, y: pos[k].py * 440 });
+    function isVerticalPitch() {
+      return window.innerWidth <= 860;
+    }
 
-      const buildTeamLines = (team, tactic, stroke) => {
+    function canonicalToScreen(pos) {
+      return isVerticalPitch() ? { sx: pos.py, sy: pos.px } : { sx: pos.px, sy: pos.py };
+    }
+
+    function screenToCanonical(sx, sy) {
+      return isVerticalPitch() ? clampPos(sy, sx) : clampPos(sx, sy);
+    }
+
+    function updateFormationLinksSvg() {
+      const pos = tacticsState.positions;
+
+      const buildTeamLines = (team, tactic, stroke, toPt) => {
         const p = team === "red" ? "R" : "B";
         const gk = toPt(`${p}_GK`), df = toPt(`${p}_DF`), mf = toPt(`${p}_MF`), fw = toPt(`${p}_FW`);
         const pairs =
@@ -269,14 +278,26 @@
         return pairs
           .map(
             ([a, b]) =>
-              `<line x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${b.y.toFixed(1)}" stroke="${stroke}" stroke-width="1.4" stroke-dasharray="5 6" />`
+              `<line x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${b.y.toFixed(1)}" stroke="${stroke}" stroke-width="1.5" stroke-dasharray="5 6" />`
           )
           .join("");
       };
 
-      svgLinks.innerHTML =
-        buildTeamLines("red", tacticsState.redTactic, "rgba(218, 86, 72, 0.36)") +
-        buildTeamLines("blue", tacticsState.blueTactic, "rgba(86, 178, 228, 0.36)");
+      const svgH = document.getElementById("tactics-formation-links");
+      if (svgH) {
+        const toPtH = (k) => ({ x: pos[k].px * 720, y: pos[k].py * 440 });
+        svgH.innerHTML =
+          buildTeamLines("red", tacticsState.redTactic, "rgba(239, 83, 70, 0.42)", toPtH) +
+          buildTeamLines("blue", tacticsState.blueTactic, "rgba(61, 184, 255, 0.42)", toPtH);
+      }
+
+      const svgV = document.getElementById("tactics-formation-links-mobile");
+      if (svgV) {
+        const toPtV = (k) => ({ x: pos[k].py * 420, y: pos[k].px * 640 });
+        svgV.innerHTML =
+          buildTeamLines("red", tacticsState.redTactic, "rgba(239, 83, 70, 0.45)", toPtV) +
+          buildTeamLines("blue", tacticsState.blueTactic, "rgba(61, 184, 255, 0.45)", toPtV);
+      }
     }
 
     function buildCoachReview() {
@@ -351,12 +372,14 @@
       });
       if (bestSlotKey) return { type: "slot", slotKey: bestSlotKey };
 
-      // 2. 落在球场空白区域：按左右半场归属红/蓝队，自动选该队最近空位（或最近位）并落到松手坐标！
+      // 2. 落在球场空白区域：桌面按左右半场、手机竖场按上下半场归属红/蓝队，并精准落到松手坐标！
       const pitch = document.querySelector("#squad-pane-tactics .tactics-pitch");
       if (pitch) {
         const pr = pitch.getBoundingClientRect();
         if (clientX >= pr.left && clientX <= pr.right && clientY >= pr.top && clientY <= pr.bottom) {
-          const pos = clampPos((clientX - pr.left) / pr.width, (clientY - pr.top) / pr.height);
+          const sx = (clientX - pr.left) / pr.width;
+          const sy = (clientY - pr.top) / pr.height;
+          const pos = screenToCanonical(sx, sy);
           const team = pos.px < 0.5 ? "red" : "blue";
           const teamSlots = ON_FIELD_SLOTS.filter((s) => s.team === team);
           const emptyTeamSlots = teamSlots.filter((s) => !tacticsState.lineup[s.key]);
@@ -532,8 +555,9 @@
       node.dataset.slot = slot.key;
       if (slot.onField) {
         const pos = tacticsState.positions[slot.key] || { px: 0.5, py: 0.5 };
-        node.style.left = `${pos.px * 100}%`;
-        node.style.top = `${pos.py * 100}%`;
+        const scr = canonicalToScreen(pos);
+        node.style.left = `${scr.sx * 100}%`;
+        node.style.top = `${scr.sy * 100}%`;
       }
 
       const avatarInner = p
@@ -577,10 +601,11 @@
               suppressClick = true;
               node.classList.add("dragging");
             }
-            const nextPos = clampPos((ev.clientX - rect.left) / rect.width, (ev.clientY - rect.top) / rect.height);
+            const nextPos = screenToCanonical((ev.clientX - rect.left) / rect.width, (ev.clientY - rect.top) / rect.height);
             tacticsState.positions[slot.key] = nextPos;
-            node.style.left = `${nextPos.px * 100}%`;
-            node.style.top = `${nextPos.py * 100}%`;
+            const scr = canonicalToScreen(nextPos);
+            node.style.left = `${scr.sx * 100}%`;
+            node.style.top = `${scr.sy * 100}%`;
             updateFormationLinksSvg();
           }
 
@@ -1298,8 +1323,14 @@
         sendDmBtn.addEventListener("click", sendWheelResultToDanmaku);
       }
 
+      let lastVertical = isVerticalPitch();
       window.addEventListener("resize", () => {
         if (currentMode === "wheel") drawWheelCanvas();
+        const nowVertical = isVerticalPitch();
+        if (nowVertical !== lastVertical) {
+          lastVertical = nowVertical;
+          if (currentMode === "tactics") renderTacticsPitchAndPanel();
+        }
       });
 
       renderTacticsAll();

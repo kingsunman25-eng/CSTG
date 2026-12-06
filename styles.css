@@ -1750,12 +1750,15 @@ html, body {
 .tactics-pitch-svg {
   position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;
 }
+.pitch-svg-mobile { display: none; }
 .tactics-pitch-side {
   position: absolute; top: 8px;
   font-size: 11px; font-weight: 700; letter-spacing: 0.14em; pointer-events: none;
 }
 .tactics-pitch-side.left { left: 26px; color: rgba(242, 128, 116, 0.85); }
 .tactics-pitch-side.right { right: 26px; color: rgba(114, 202, 255, 0.85); }
+.tactics-pitch-side.mobile-top,
+.tactics-pitch-side.mobile-bottom { display: none; }
 .tactics-pitch-nodes { position: absolute; inset: 0; }
 
 .tactics-slot-node.on-field {
@@ -2390,52 +2393,68 @@ body.tactics-dragging-active { cursor: grabbing !important; user-select: none; }
     padding: 7px 9px;
   }
   .tactics-pick-card:hover { transform: none; }
+  .tactics-stage > .hupu-topbar > div:first-child { display: none; }
   .tactics-top-actions { width: 100%; gap: 8px; }
-  .tactics-top-actions button { flex: 1; padding: 8px 10px; font-size: 12px; }
+  .tactics-top-actions button { flex: 1; padding: 8px 8px; font-size: 12px; }
   .tactics-workspace {
     grid-template-columns: 1fr;
     gap: 14px;
   }
+  /* 手机端演武：球场自动切换为竖版全场（红队上攻下 vs 蓝队下攻上） */
+  .pitch-svg-desktop { display: none; }
+  .pitch-svg-mobile { display: block; }
+  .tactics-pitch-side.left,
+  .tactics-pitch-side.right { display: none; }
+  .tactics-pitch-side.mobile-top,
+  .tactics-pitch-side.mobile-bottom {
+    display: block;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 10.5px;
+    letter-spacing: 0.14em;
+    white-space: nowrap;
+  }
+  .tactics-pitch-side.mobile-top { top: 6px; color: rgba(255, 130, 118, 0.9); }
+  .tactics-pitch-side.mobile-bottom { top: auto; bottom: 6px; color: rgba(112, 204, 255, 0.9); }
+
   .tactics-pitch {
     width: 100%;
-    aspect-ratio: 720 / 500;
-    height: auto;
-    min-height: 296px;
-    max-height: 390px;
+    height: 580px;
+    min-height: 540px;
+    max-height: none;
+    aspect-ratio: auto;
+    background: radial-gradient(ellipse at 50% 50%, rgba(22, 54, 39, 0.94) 0%, rgba(12, 29, 21, 0.96) 68%, rgba(8, 18, 13, 0.99) 100%);
   }
-  .tactics-pitch-side { font-size: 9.5px; top: 6px; letter-spacing: 0.08em; }
-  .tactics-pitch-side.left { left: 10px; }
-  .tactics-pitch-side.right { right: 10px; }
-  .tactics-slot-node.on-field { gap: 3px; }
-  .tactics-node-ring { width: 38px; height: 38px; border-width: 2px; }
+  .tactics-slot-node.on-field { gap: 4px; }
+  .tactics-node-ring { width: 48px; height: 48px; border-width: 2.5px; }
   .tactics-slot-node.team-red.filled .tactics-node-ring {
-    box-shadow: 0 0 0 2px rgba(239, 83, 70, 0.36), 0 0 14px rgba(239, 83, 70, 0.85);
+    box-shadow: 0 0 0 2.5px rgba(239, 83, 70, 0.4), 0 0 18px rgba(239, 83, 70, 0.9);
   }
   .tactics-slot-node.team-blue.filled .tactics-node-ring {
-    box-shadow: 0 0 0 2px rgba(61, 184, 255, 0.36), 0 0 14px rgba(61, 184, 255, 0.85);
+    box-shadow: 0 0 0 2.5px rgba(61, 184, 255, 0.4), 0 0 18px rgba(61, 184, 255, 0.9);
   }
-  .tactics-node-empty-glyph, .tactics-node-seal { font-size: 18px; }
+  .tactics-node-empty-glyph, .tactics-node-seal { font-size: 22px; }
   .tactics-node-caption {
-    padding: 1px 4px;
-    gap: 2px;
-    flex-direction: column;
+    padding: 2px 6px;
+    gap: 4px;
+    flex-direction: row;
     align-items: center;
-    line-height: 1.15;
-    max-width: 56px;
+    line-height: 1.2;
+    max-width: 112px;
   }
-  .tactics-node-role { font-size: 8.5px; letter-spacing: 0.02em; }
+  .tactics-node-role { font-size: 9.5px; letter-spacing: 0.04em; flex-shrink: 0; }
   .tactics-node-name {
-    font-size: 9.5px;
-    max-width: 50px;
+    font-size: 10.5px;
+    max-width: 64px;
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  .tactics-node-clear { opacity: 1; width: 16px; height: 16px; font-size: 10px; top: -5px; right: -5px; }
+  .tactics-node-clear { opacity: 1; width: 18px; height: 18px; font-size: 11px; top: -5px; right: -5px; }
   .tactics-bottom-grid { grid-template-columns: 1fr; gap: 10px; }
   .tactics-bottom-grid .tactics-card-box { padding: 12px; gap: 8px; }
   .tactics-style-grid { grid-template-columns: repeat(3, 1fr); gap: 6px; }
   .tactics-slot-node.on-bench { padding: 8px 10px; gap: 10px; }
-  .tactics-slot-node.on-bench .tactics-node-ring { width: 42px; height: 42px; }
+  .tactics-slot-node.on-bench .tactics-node-ring { width: 44px; height: 44px; }
   .tactics-slot-node.on-bench .tactics-node-caption {
     flex-direction: column;
     align-items: flex-start;
@@ -2544,6 +2563,6 @@ body.tactics-dragging-active { cursor: grabbing !important; user-select: none; }
 
 @media (max-width: 440px) {
   .hud-audio-text { display: none; }
-  .tactics-pitch { height: 390px; min-height: 380px; }
+  .tactics-pitch { height: 540px; min-height: 510px; }
   .hupu-big-score { font-size: 40px; }
 }

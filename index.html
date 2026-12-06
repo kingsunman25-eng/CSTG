@@ -380,7 +380,7 @@
 
             <div class="tactics-workspace two-team">
               <div class="tactics-pitch" aria-label="八人两队绿茵球场阵型">
-                <svg class="tactics-pitch-svg" viewBox="0 0 720 440" preserveAspectRatio="none" aria-hidden="true">
+                <svg class="tactics-pitch-svg pitch-svg-desktop" viewBox="0 0 720 440" preserveAspectRatio="none" aria-hidden="true">
                   <rect x="18" y="18" width="684" height="404" rx="4" fill="none" stroke="rgba(191,160,101,0.44)" stroke-width="1.6" />
                   <line x1="360" y1="18" x2="360" y2="422" stroke="rgba(191,160,101,0.36)" stroke-width="1.4" />
                   <circle cx="360" cy="220" r="56" fill="none" stroke="rgba(191,160,101,0.36)" stroke-width="1.4" />
@@ -391,8 +391,21 @@
                   <rect x="702" y="172" width="10" height="96" fill="none" stroke="rgba(61,184,255,0.65)" stroke-width="1.5" />
                   <g id="tactics-formation-links"></g>
                 </svg>
+                <svg class="tactics-pitch-svg pitch-svg-mobile" viewBox="0 0 420 640" preserveAspectRatio="none" aria-hidden="true">
+                  <rect x="16" y="18" width="388" height="604" rx="4" fill="none" stroke="rgba(191,160,101,0.44)" stroke-width="1.6" />
+                  <line x1="16" y1="320" x2="404" y2="320" stroke="rgba(191,160,101,0.38)" stroke-width="1.4" />
+                  <circle cx="210" cy="320" r="54" fill="none" stroke="rgba(191,160,101,0.38)" stroke-width="1.4" />
+                  <circle cx="210" cy="320" r="3.2" fill="rgba(235,226,204,0.7)" />
+                  <rect x="112" y="18" width="196" height="82" fill="none" stroke="rgba(239,83,70,0.4)" stroke-width="1.4" />
+                  <rect x="112" y="540" width="196" height="82" fill="none" stroke="rgba(61,184,255,0.4)" stroke-width="1.4" />
+                  <rect x="164" y="8" width="92" height="10" fill="none" stroke="rgba(239,83,70,0.72)" stroke-width="1.5" />
+                  <rect x="164" y="622" width="92" height="10" fill="none" stroke="rgba(61,184,255,0.72)" stroke-width="1.5" />
+                  <g id="tactics-formation-links-mobile"></g>
+                </svg>
                 <div class="tactics-pitch-side left">红队半场 · 攻向右 →</div>
                 <div class="tactics-pitch-side right">← 攻向左 · 蓝队半场</div>
+                <div class="tactics-pitch-side mobile-top">红队半场 · 攻向下 ↓</div>
+                <div class="tactics-pitch-side mobile-bottom">↑ 攻向上 · 蓝队半场</div>
                 <div id="tactics-pitch-nodes" class="tactics-pitch-nodes"></div>
               </div>
 
