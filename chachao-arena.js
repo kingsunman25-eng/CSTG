@@ -254,7 +254,7 @@
     }
 
     function isVerticalPitch() {
-      return window.innerWidth <= 860;
+      return window.innerWidth <= 960;
     }
 
     function canonicalToScreen(pos) {
