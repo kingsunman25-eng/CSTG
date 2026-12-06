@@ -18,7 +18,7 @@ window.CSTG_CONFIG = {
   // 双曲无损 .flac BGM 轮播配置（未检测到本地音频时自动回退 Web Audio 五声古琴）
   bgm: {
     volume: 0.42,
-    fadeMs: 1100,
+    fadeMs: 300,
     crossfadeSec: 2.2,
     tracks: [
       {

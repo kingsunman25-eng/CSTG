@@ -355,29 +355,29 @@ html, body {
 }
 .gate-founders-frame {
   position: relative;
-  width: min(80vw, 960px);
-  height: min(74vh, 580px);
-  margin-top: -54px;
+  width: min(96vw, 1380px);
+  height: min(92vh, 840px);
+  margin-top: -16px;
   overflow: hidden;
   will-change: transform;
-  -webkit-mask-image: radial-gradient(ellipse 68% 64% at 50% 42%, #000 32%, rgba(0, 0, 0, 0.42) 64%, transparent 96%);
-  mask-image: radial-gradient(ellipse 68% 64% at 50% 42%, #000 32%, rgba(0, 0, 0, 0.42) 64%, transparent 96%);
+  -webkit-mask-image: radial-gradient(ellipse 84% 80% at 50% 44%, #000 44%, rgba(0, 0, 0, 0.56) 74%, transparent 100%);
+  mask-image: radial-gradient(ellipse 84% 80% at 50% 44%, #000 44%, rgba(0, 0, 0, 0.56) 74%, transparent 100%);
 }
 .gate-founders-img {
   width: 100%; height: 100%;
   object-fit: cover;
-  object-position: 48% 22%;
-  transform: scale(1.16);
-  transform-origin: 48% 28%;
-  filter: contrast(1.08) saturate(0.76) sepia(0.18) brightness(0.56);
+  object-position: 50% 24%;
+  transform: scale(1.06);
+  transform-origin: 50% 26%;
+  filter: contrast(1.06) saturate(0.84) sepia(0.14) brightness(0.68);
   display: block;
 }
 .gate-founders-veil {
   position: absolute; inset: 0; pointer-events: none;
   background:
-    radial-gradient(360px circle at var(--gx, 50%) var(--gy, 42%), rgba(232, 207, 160, 0.16), transparent 72%),
-    linear-gradient(180deg, rgba(6, 5, 4, 0.32) 0%, rgba(6, 5, 4, 0.14) 36%, rgba(6, 5, 4, 0.88) 84%, rgba(6, 5, 4, 0.98) 100%),
-    radial-gradient(ellipse 76% 72% at 50% 42%, transparent 40%, rgba(6, 5, 4, 0.92) 100%);
+    radial-gradient(420px circle at var(--gx, 50%) var(--gy, 42%), rgba(232, 207, 160, 0.16), transparent 72%),
+    linear-gradient(180deg, rgba(6, 5, 4, 0.24) 0%, rgba(6, 5, 4, 0.12) 40%, rgba(6, 5, 4, 0.84) 84%, rgba(6, 5, 4, 0.98) 100%),
+    radial-gradient(ellipse 84% 78% at 50% 42%, transparent 46%, rgba(6, 5, 4, 0.88) 100%);
 }
 
 .gate-layout {
@@ -2045,43 +2045,69 @@ html, body {
     opacity: 0.035;
   }
 
-  /* 1. 山门 */
+  /* 1. 山门（放大三位老板合影 + 手机端黄金首屏比例） */
+  .gate-founders-bg {
+    align-items: start;
+    justify-items: center;
+  }
   .gate-founders-frame {
     width: 100vw;
-    height: 48dvh;
-    margin-top: -120px;
+    height: 62dvh;
+    min-height: 360px;
+    margin-top: 0;
+    -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.95) 0%, #000 58%, rgba(0, 0, 0, 0.45) 82%, transparent 100%);
+    mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.95) 0%, #000 58%, rgba(0, 0, 0, 0.45) 82%, transparent 100%);
+  }
+  .gate-founders-img {
+    object-position: 50% 18%;
+    transform: scale(1.04);
+    filter: contrast(1.06) saturate(0.88) sepia(0.1) brightness(0.74);
   }
   .gate-layout {
     height: auto;
     min-height: calc(100dvh - 102px);
-    padding: 26px 16px calc(30px + env(safe-area-inset-bottom, 0px));
+    padding: clamp(128px, 24dvh, 210px) 16px calc(32px + env(safe-area-inset-bottom, 0px));
     justify-content: flex-start;
   }
-  .gate-eyebrow { font-size: 10px; letter-spacing: 0.24em; margin-bottom: 8px; }
-  .gate-title { font-size: clamp(36px, 11vw, 54px); margin-bottom: 8px; }
-  .gold-brush-divider { width: 160px; margin-bottom: 12px; }
-  .gate-slogan { font-size: 15.5px; letter-spacing: 0.12em; margin-bottom: 10px; }
-  .gate-sub { font-size: 13px; line-height: 1.75; margin-bottom: 20px; }
+  .gate-eyebrow { font-size: 10px; letter-spacing: 0.24em; margin-bottom: 6px; }
+  .gate-title { font-size: clamp(38px, 11.5vw, 56px); margin-bottom: 10px; }
+  .gold-brush-divider { width: 168px; margin-bottom: 14px; }
+  .gate-sub {
+    font-size: 13px;
+    line-height: 1.8;
+    margin-bottom: 20px;
+    padding: 0 4px;
+  }
   .gate-sub br { display: none; }
   .gate-cta-row {
     width: 100%;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     justify-content: center;
     gap: 10px;
-    margin-bottom: 24px;
+    margin-bottom: 20px;
   }
   .gate-cta-row .game-btn-primary,
   .gate-cta-row .game-btn-ghost {
-    flex: 1 1 140px;
-    padding: 11px 16px;
+    flex: 1 1 0;
+    padding: 11px 10px;
     font-size: 13px;
+    letter-spacing: 0.12em;
+    white-space: nowrap;
   }
   .gate-portals {
     grid-template-columns: 1fr;
-    gap: 12px;
-    margin-bottom: 20px;
+    gap: 10px;
+    margin-bottom: 18px;
   }
-  .portal-card { padding: 16px 18px; }
+  .portal-card {
+    padding: 15px 16px;
+    background: linear-gradient(160deg, rgba(16, 13, 10, 0.88) 0%, rgba(9, 8, 6, 0.78) 100%);
+    backdrop-filter: blur(8px);
+    gap: 5px;
+  }
+  .portal-num { font-size: 19px; }
+  .portal-title { font-size: 15.5px; }
+  .portal-desc { font-size: 12px; }
   .gate-ext-links {
     flex-wrap: wrap;
     justify-content: center;
@@ -2262,16 +2288,28 @@ html, body {
     gap: 14px;
   }
   .tactics-pitch {
-    min-height: 410px;
-    height: 440px;
+    width: 100%;
+    aspect-ratio: 420 / 480;
+    height: auto;
+    min-height: 370px;
+    max-height: 460px;
   }
-  .tactics-node-ring { width: 56px; height: 56px; }
-  .tactics-node-caption { padding: 2px 8px; }
-  .tactics-node-name { font-size: 12px; }
+  .tactics-node-ring { width: 54px; height: 54px; }
+  .tactics-node-caption { padding: 2px 7px; }
+  .tactics-node-role { font-size: 10px; }
+  .tactics-node-name { font-size: 11.5px; }
   .tactics-node-clear { opacity: 1; width: 22px; height: 22px; }
   .tactics-panel { overflow: visible; padding-right: 0; }
-  .tactics-style-grid { grid-template-columns: 1fr; gap: 8px; }
-  .tactics-style-btn { flex-direction: row; justify-content: space-between; align-items: center; }
+  .tactics-style-grid { grid-template-columns: repeat(3, 1fr); gap: 7px; }
+  .tactics-style-btn {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 9px 6px;
+    gap: 3px;
+  }
+  .ts-name { font-size: 12.5px; letter-spacing: 0.04em; }
+  .ts-desc { font-size: 10px; line-height: 1.3; }
 
   /* 3C. 惩罚签筒转盘 */
   .wheel-layout {
