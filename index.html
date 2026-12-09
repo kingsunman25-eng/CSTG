@@ -95,6 +95,8 @@
       <span class="nav-diamond" aria-hidden="true"></span>
       <button class="nav-item interactive" data-view="lore"><span>影神图</span></button>
       <span class="nav-diamond" aria-hidden="true"></span>
+      <button class="nav-item interactive" data-view="cards"><span>典藏卡</span></button>
+      <span class="nav-diamond" aria-hidden="true"></span>
       <button class="nav-item interactive" data-view="pass"><span>水友留言板</span></button>
     </nav>
 
@@ -149,6 +151,7 @@
         <div class="gate-cta-row">
           <button class="game-btn-primary interactive" data-goto="roster"><span>踏入披挂点将</span></button>
           <button class="game-btn-ghost interactive" data-goto="squad"><span>直入演武 · 茶超</span></button>
+          <button class="game-btn-ghost interactive" data-goto="cards"><span>3D 典藏球星卡</span></button>
         </div>
 
         <div class="gate-portals">
@@ -584,6 +587,26 @@
           <button type="submit" class="game-btn-primary sm interactive"><span>发射弹幕</span></button>
         </form>
         <button type="button" id="dm-toggle-btn" class="game-btn-ghost sm interactive" title="暂停或开启弹幕飘屏"><span>暂停飘屏</span></button>
+      </div>
+    </section>
+    <!-- 7. 3D 典藏球星卡（二合一内嵌 + 独立全屏直达） -->
+    <section id="view-cards" class="view-section" aria-label="3D 典藏球星卡" style="padding:0; overflow:hidden; position:relative;">
+      <div style="position:relative; width:100%; height:calc(100dvh - 76px); min-height:560px; background:#060912;">
+        <iframe
+          id="cstg-cards-frame"
+          src="./cards/index.html?v=19"
+          title="CSTG · 2026 3D 鎏金典藏球星卡"
+          allow="accelerometer; gyroscope; magnetometer; fullscreen"
+          loading="lazy"
+          style="width:100%; height:100%; border:0; display:block; background:#060912;"
+        ></iframe>
+        <a
+          href="./cards/"
+          target="_blank"
+          rel="noopener"
+          class="interactive"
+          style="position:absolute; top:14px; right:16px; z-index:20; padding:7px 14px; border-radius:999px; background:rgba(12,15,24,0.78); border:1px solid rgba(235,197,118,0.42); color:#f6e2b4; font-size:12px; letter-spacing:0.06em; text-decoration:none; backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);"
+        >全屏陀螺仪模式 ↗</a>
       </div>
     </section>
   </main>
