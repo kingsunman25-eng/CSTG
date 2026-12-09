@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>CSTG · 2026 典藏鎏金实体卡 3D 预览</title>
+  <style>
+    :root {
+      --bg-a: #060912;
+      --bg-b: #0c172c;
+      --gold: #ebc576;
+      --gold-dim: rgba(235, 197, 118, 0.42);
+      --accent: #5ec2ff;
+      --glass: rgba(14, 17, 26, 0.68);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+      background: radial-gradient(circle at 50% 42%, var(--bg-b) 0%, var(--bg-a) 72%);
+      color: #f3ede0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      transition: background 0.6s ease;
+    }
+    body.theme-red {
+      --bg-a: #0e0608;
+      --bg-b: #280b12;
+      --accent: #ff5b6e;
+    }
+    #stage {
+      position: fixed; inset: 0; width: 100%; height: 100%;
+      touch-action: none; cursor: grab;
+    }
+    #stage:active { cursor: grabbing; }
+
+    /* Top Header */
+    .top-bar {
+      position: fixed; top: max(14px, env(safe-area-inset-top)); left: 0; right: 0;
+      display: flex; flex-direction: column; align-items: center; pointer-events: none; z-index: 10;
+    }
+    .series-tag {
+      font-size: 11px; letter-spacing: 0.28em; color: var(--gold);
+      font-weight: 600; text-transform: uppercase; opacity: 0.92;
+    }
+    .series-line {
+      width: 140px; height: 1px; margin-top: 6px;
+      background: linear-gradient(90deg, transparent, var(--gold-dim), transparent);
+    }
+    .hint-pill {
+      margin-top: 8px; font-size: 11px; color: rgba(243, 237, 224, 0.66);
+      letter-spacing: 0.06em;
+    }
+
+    /* Bottom Dock */
+    .bottom-dock {
+      position: fixed; bottom: max(18px, env(safe-area-inset-bottom)); left: 0; right: 0;
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+      z-index: 12; pointer-events: none; padding: 0 16px;
+    }
+    .row {
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      pointer-events: auto; flex-wrap: wrap;
+    }
+    .card-switch {
+      display: inline-flex; padding: 4px; border-radius: 999px;
+      background: var(--glass); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(235, 197, 118, 0.24);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+    .tab-btn {
+      border: none; background: transparent; color: rgba(243, 237, 224, 0.72);
+      padding: 8px 16px; border-radius: 999px; font-size: 13px; font-weight: 600;
+      letter-spacing: 0.04em; cursor: pointer; transition: all 0.28s ease;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .tab-btn .dot {
+      width: 7px; height: 7px; border-radius: 50%; display: inline-block;
+    }
+    .tab-btn.blue .dot { background: #5ec2ff; box-shadow: 0 0 8px #5ec2ff; }
+    .tab-btn.red .dot { background: #ff5468; box-shadow: 0 0 8px #ff5468; }
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(235, 197, 118, 0.24), rgba(235, 197, 118, 0.08));
+      color: #fff6df;
+      box-shadow: inset 0 0 0 1px rgba(235, 197, 118, 0.48);
+    }
+
+    .action-btn {
+      border: 1px solid rgba(235, 197, 118, 0.30);
+      background: var(--glass); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      color: #f6ead0; padding: 8px 14px; border-radius: 999px;
+      font-size: 12px; font-weight: 500; letter-spacing: 0.04em;
+      cursor: pointer; transition: all 0.22s ease;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.38);
+    }
+    .action-btn:active { transform: scale(0.95); }
+    .action-btn.gyro-on {
+      border-color: rgba(114, 240, 180, 0.62);
+      color: #b7ffda;
+      background: rgba(18, 44, 34, 0.72);
+    }
+
+    /* Loading Overlay */
+    #loader {
+      position: fixed; inset: 0; z-index: 50;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      background: #070910; transition: opacity 0.45s ease;
+    }
+    #loader.hidden { opacity: 0; pointer-events: none; }
+    .spinner {
+      width: 34px; height: 34px; border-radius: 50%;
+      border: 2px solid rgba(235, 197, 118, 0.2);
+      border-top-color: var(--gold);
+      animation: spin 0.85s linear infinite;
+    }
+    .load-txt { margin-top: 12px; font-size: 12px; letter-spacing: 0.16em; color: var(--gold); }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+  <div id="loader">
+    <div class="spinner"></div>
+    <div class="load-txt">正在加载 24K 鎏金浮雕材质...</div>
+  </div>
+
+  <div class="top-bar">
+    <div class="series-tag">CSTG · 2026 COLLECTOR SERIES</div>
+    <div class="series-line"></div>
+    <div class="hint-pill" id="hintText">左右滑动 360° 翻转 · 倾斜手机查看鎏金与亮釉反光</div>
+  </div>
+
+  <canvas id="stage"></canvas>
+
+  <div class="bottom-dock">
+    <div class="row">
+      <button class="action-btn" id="btnGyro">开启陀螺仪</button>
+      <button class="action-btn" id="btnFlip">翻转看卡背</button>
+      <button class="action-btn" id="btnReset">回正</button>
+    </div>
+    <div class="row">
+      <div class="card-switch">
+        <button class="tab-btn blue active" id="tabKeke"><span class="dot"></span>可可or · 01/10</button>
+        <button class="tab-btn red" id="tabLili"><span class="dot"></span>李李超欧 · 02/10</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from './three.module.js';
+
+    // Catch any unexpected mobile runtime error visibly instead of silent black screen
+    window.addEventListener('error', (ev) => {
+      const el = document.getElementById('hintText');
+      if (el) el.textContent = '渲染异常: ' + (ev.message || 'WebGL error');
+      const ld = document.getElementById('loader');
+      if (ld) ld.classList.add('hidden');
+    });
+
+    const canvas = document.getElementById('stage');
+    const loaderEl = document.getElementById('loader');
+    const hintText = document.getElementById('hintText');
+    const btnGyro = document.getElementById('btnGyro');
+    const btnFlip = document.getElementById('btnFlip');
+    const btnReset = document.getElementById('btnReset');
+    const tabKeke = document.getElementById('tabKeke');
+    const tabLili = document.getElementById('tabLili');
+
+    // --- Renderer ---
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.toneMapping = THREE.NeutralToneMapping;
+    renderer.toneMappingExposure = 1.02;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(34, window.innerWidth / window.innerHeight, 0.1, 30);
+
+    function updateCameraDistance() {
+      const aspect = window.innerWidth / window.innerHeight;
+      camera.aspect = aspect;
+      // Generous side breathing margin on 390px mobile screens so wide tilts never clip!
+      camera.position.z = aspect < 0.72 ? 3.95 : (aspect < 1.0 ? 3.45 : 3.05);
+      camera.updateProjectionMatrix();
+    }
+    updateCameraDistance();
+
+    // --- Procedural Luxury Studio Softbox Environment (ZERO external HDRI needed!) ---
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    pmrem.compileEquirectangularShader();
+
+    function buildStudioEnv() {
+      // 100% Universal Mobile-Safe CanvasTexture Equirectangular Softbox Dome
+      // (Zero Float/HalfFloat WebGL extension dependency -> works on every iPhone, WeChat & Android!)
+      const ew = 512, eh = 256;
+      const envCanvas = document.createElement('canvas');
+      envCanvas.width = ew;
+      envCanvas.height = eh;
+      const ctx = envCanvas.getContext('2d');
+      const imgData = ctx.createImageData(ew, eh);
+      const px = imgData.data;
+
+      for (let y = 0; y < eh; y++) {
+        const v = y / (eh - 1);
+        for (let x = 0; x < ew; x++) {
+          const u = x / (ew - 1);
+          const az = (u - 0.5) * Math.PI * 2.0;
+
+          const horizon = Math.exp(-Math.pow((v - 0.48) / 0.28, 2));
+          let r = 0.14 + horizon * 0.34;
+          let g = 0.14 + horizon * 0.33;
+          let b = 0.14 + horizon * 0.32;
+
+          // Feathered high-contrast softbox ribbons
+          const sb1 = Math.exp(-Math.pow((v - 0.22) / 0.09, 2)) * Math.exp(-Math.pow(Math.sin((az - 0.15) * 0.5) / 0.42, 2));
+          const diag1 = Math.sin(az * 1.0 + (v - 0.45) * 3.8);
+          const sb2 = Math.exp(-Math.pow(diag1 / 0.24, 2)) * Math.exp(-Math.pow((v - 0.36) / 0.24, 2));
+          const diag2 = Math.sin(az * 1.0 - (v - 0.52) * 3.2 + 2.2);
+          const sb3 = Math.exp(-Math.pow(diag2 / 0.26, 2)) * Math.exp(-Math.pow((v - 0.48) / 0.26, 2));
+          const frontFill = Math.exp(-Math.pow((v - 0.46) / 0.22, 2)) * (
+            Math.exp(-Math.pow(Math.sin(az * 0.5) / 0.36, 2)) +
+            Math.exp(-Math.pow(Math.cos(az * 0.5) / 0.36, 2))
+          );
+          // Lower bounce ribbon so downward tilts keep bottom 'keke'/'Lili' foil signatures luminous!
+          const lowerBounce = Math.exp(-Math.pow((v - 0.76) / 0.13, 2)) * 0.65;
+
+          r += sb1 * 0.95 + sb2 * 1.15 + sb3 * 0.95 + frontFill * 0.42 + lowerBounce;
+          g += sb1 * 0.93 + sb2 * 1.10 + sb3 * 0.92 + frontFill * 0.41 + lowerBounce * 0.97;
+          b += sb1 * 0.89 + sb2 * 1.02 + sb3 * 0.87 + frontFill * 0.39 + lowerBounce * 0.92;
+
+          const idx4 = (y * ew + x) * 4;
+          px[idx4] = Math.min(255, Math.round(r * 255));
+          px[idx4 + 1] = Math.min(255, Math.round(g * 255));
+          px[idx4 + 2] = Math.min(255, Math.round(b * 255));
+          px[idx4 + 3] = 255;
+        }
+      }
+      ctx.putImageData(imgData, 0, 0);
+
+      const envTex = new THREE.CanvasTexture(envCanvas);
+      envTex.mapping = THREE.EquirectangularReflectionMapping;
+      envTex.colorSpace = THREE.SRGBColorSpace;
+      envTex.needsUpdate = true;
+      const rt = pmrem.fromEquirectangular(envTex);
+      envTex.dispose();
+      return rt.texture;
+    }
+
+    const envStudio = buildStudioEnv();
+    scene.environment = envStudio;
+
+    // --- Real-Time Pure Neutral + Warm Champagne Studio Lights (ZERO cyan/blue mix on gold!) ---
+    const hemiLight = new THREE.HemisphereLight(0xffffff, 0x4c4a48, 1.05);
+    scene.add(hemiLight);
+    const keyLight = new THREE.DirectionalLight(0xffffff, 1.75);
+    keyLight.position.set(1.6, 2.4, 3.6);
+    scene.add(keyLight);
+
+    const rimLight = new THREE.DirectionalLight(0xfff2d8, 1.35);
+    rimLight.position.set(-2.8, 0.8, 2.2);
+    scene.add(rimLight);
+
+    const backKey = new THREE.DirectionalLight(0xffffff, 1.75);
+    backKey.position.set(-1.5, 2.2, -3.6);
+    scene.add(backKey);
+
+    // --- Rounded 3D Collectible Card Mesh (Front + Back + 24K Solid Gold Beveled Edge) ---
+    function createRoundedCardShape(w, h, r) {
+      const s = new THREE.Shape();
+      const x = -w / 2, y = -h / 2;
+      s.moveTo(x + r, y);
+      s.lineTo(x + w - r, y);
+      s.quadraticCurveTo(x + w, y, x + w, y + r);
+      s.lineTo(x + w, y + h - r);
+      s.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      s.lineTo(x + r, y + h);
+      s.quadraticCurveTo(x, y + h, x, y + h - r);
+      s.lineTo(x, y + r);
+      s.quadraticCurveTo(x, y, x + r, y);
+      return s;
+    }
+
+    const CARD_W = 1.0, CARD_H = 1.428, CARD_R = 0.048, CARD_T = 0.022;
+    const shape = createRoundedCardShape(CARD_W, CARD_H, CARD_R);
+
+    function makeFaceGeo(flipU) {
+      const geo = new THREE.ShapeGeometry(shape, 24);
+      const pos = geo.attributes.position;
+      const uv = geo.attributes.uv;
+      for (let i = 0; i < pos.count; i++) {
+        let u = (pos.getX(i) + CARD_W / 2) / CARD_W;
+        const v = (pos.getY(i) + CARD_H / 2) / CARD_H;
+        if (flipU) u = 1.0 - u;
+        uv.setXY(i, u, v);
+      }
+      uv.needsUpdate = true;
+      return geo;
+    }
+
+    const frontGeo = makeFaceGeo(false);
+    const backGeo = makeFaceGeo(false);
+
+    // 24K Solid-Gold Extruded Edge Band
+    const edgeGeo = new THREE.ExtrudeGeometry(shape, {
+      depth: CARD_T,
+      bevelEnabled: true,
+      bevelThickness: 0.004,
+      bevelSize: 0.0035,
+      bevelSegments: 3,
+      curveSegments: 24,
+    });
+    edgeGeo.center();
+
+    const edgeMat = new THREE.MeshStandardMaterial({
+      color: 0xe3b860,
+      metalness: 0.98,
+      roughness: 0.16,
+      envMapIntensity: 1.42,
+    });
+
+    const cardPivot = new THREE.Group();
+    scene.add(cardPivot);
+
+    const edgeMesh = new THREE.Mesh(edgeGeo, edgeMat);
+    const frontMesh = new THREE.Mesh(frontGeo, new THREE.MeshPhysicalMaterial());
+    frontMesh.position.z = CARD_T / 2 + 0.0042;
+
+    const backMesh = new THREE.Mesh(backGeo, new THREE.MeshPhysicalMaterial());
+    backMesh.rotation.y = Math.PI;
+    backMesh.position.z = -(CARD_T / 2 + 0.0042);
+
+    cardPivot.add(edgeMesh, frontMesh, backMesh);
+
+    // --- Load Full PBR Texture Sets for Both Cards ---
+    const manager = new THREE.LoadingManager(() => {
+      loaderEl.classList.add('hidden');
+    });
+    // Safety fallback: never leave loader stuck on slow mobile networks
+    setTimeout(() => loaderEl.classList.add('hidden'), 4500);
+    const texLoader = new THREE.TextureLoader(manager);
+
+    function loadTex(url, isColor) {
+      const t = texLoader.load(url);
+      t.colorSpace = isColor ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+      t.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 8);
+      return t;
+    }
+
+    function buildCardMaterials(prefix) {
+      const frontNorm = loadTex(`textures/${prefix}_front_normal.webp?v=17`, false);
+      const frontMat = new THREE.MeshPhysicalMaterial({
+        map: loadTex(`textures/${prefix}_front_color.jpg?v=17`, true),
+        emissive: new THREE.Color(0xffffff),
+        emissiveMap: loadTex(`textures/${prefix}_front_emissive.jpg?v=17`, true),
+        emissiveIntensity: 0.96,
+        metalnessMap: loadTex(`textures/${prefix}_front_metal.jpg?v=17`, false),
+        metalness: 1.0,
+        roughnessMap: loadTex(`textures/${prefix}_front_rough.jpg?v=17`, false),
+        roughness: 1.0,
+        specularIntensityMap: loadTex(`textures/${prefix}_front_spec.jpg?v=17`, false),
+        specularIntensity: 1.0,
+        normalMap: frontNorm,
+        normalScale: new THREE.Vector2(1.45, 1.45),
+        clearcoat: 1.0,
+        clearcoatMap: loadTex(`textures/${prefix}_front_coat.jpg?v=17`, false),
+        clearcoatRoughness: 0.02,
+        clearcoatNormalMap: frontNorm,
+        clearcoatNormalScale: new THREE.Vector2(1.20, 1.20),
+        envMapIntensity: 2.35,
+      });
+
+      const backMetal = loadTex(`textures/${prefix}_back_metal.jpg?v=18`, false);
+      const backNorm = loadTex(`textures/${prefix}_back_normal.webp?v=18`, false);
+      const backMat = new THREE.MeshPhysicalMaterial({
+        map: loadTex(`textures/${prefix}_back_color.jpg?v=18`, true),
+        metalnessMap: backMetal,
+        metalness: 1.0,
+        roughnessMap: loadTex(`textures/${prefix}_back_rough.jpg?v=18`, false),
+        roughness: 1.0,
+        normalMap: backNorm,
+        normalScale: new THREE.Vector2(1.15, 1.15),
+        clearcoat: 1.0,
+        clearcoatMap: backMetal,
+        clearcoatRoughness: 0.05,
+        clearcoatNormalMap: backNorm,
+        clearcoatNormalScale: new THREE.Vector2(0.65, 0.65),
+        envMapIntensity: 2.20,
+      });
+      return { frontMat, backMat };
+    }
+
+    const cards = {
+      keke: buildCardMaterials('keke'),
+      lili: buildCardMaterials('lili'),
+    };
+
+    let activeKey = 'keke';
+    function selectCard(key, animateSpin = true) {
+      activeKey = key;
+      frontMesh.material = cards[key].frontMat;
+      backMesh.material = cards[key].backMat;
+      const isRed = key === 'lili';
+      document.body.classList.toggle('theme-red', isRed);
+      tabKeke.classList.toggle('active', !isRed);
+      tabLili.classList.toggle('active', isRed);
+      scene.environment = envStudio;
+      rimLight.color.setHex(0xfff2d8);
+      if (animateSpin) {
+        targetRotY += Math.PI * 2;
+      }
+    }
+    selectCard('keke', false);
+
+    // --- Interactive Controls: Gyroscope + Touch/Mouse 360° Drag ---
+    let targetRotX = 0.0, targetRotY = 0.0;
+    let curRotX = 0.0, curRotY = 0.0;
+    let gyroEnabled = false;
+    let gyroBaseBeta = null, gyroBaseGamma = null;
+    let gyroOffsetX = 0.0, gyroOffsetY = 0.0;
+    let isDragging = false, lastX = 0, lastY = 0;
+    let isFlipped = false;
+
+    function onOrientation(e) {
+      if (e.beta === null || e.gamma === null) return;
+      if (gyroBaseBeta === null) {
+        gyroBaseBeta = e.beta;
+        gyroBaseGamma = e.gamma;
+      }
+      const dBeta = THREE.MathUtils.clamp(e.beta - gyroBaseBeta, -35, 35);
+      const dGamma = THREE.MathUtils.clamp(e.gamma - gyroBaseGamma, -35, 35);
+      // Responsive wrist-tilt angle so gold & 3D enamel reflections glide vividly!
+      gyroOffsetX = THREE.MathUtils.degToRad(dBeta * 0.85);
+      gyroOffsetY = THREE.MathUtils.degToRad(dGamma * 1.05);
+    }
+
+    async function toggleGyro() {
+      if (gyroEnabled) {
+        window.removeEventListener('deviceorientation', onOrientation);
+        gyroEnabled = false;
+        gyroOffsetX = 0; gyroOffsetY = 0;
+        btnGyro.classList.remove('gyro-on');
+        btnGyro.textContent = '开启陀螺仪';
+        return;
+      }
+      if (typeof DeviceOrientationEvent === 'undefined') {
+        hintText.textContent = '当前设备不支持陀螺仪，可用手指/鼠标 360° 拖动预览';
+        return;
+      }
+      try {
+        if (typeof DeviceOrientationEvent.requestPermission === 'function') {
+          const res = await DeviceOrientationEvent.requestPermission();
+          if (res !== 'granted') {
+            hintText.textContent = '未授予陀螺仪权限（请在系统浏览器 HTTPS 下允许动作与方向访问）';
+            return;
+          }
+        }
+        gyroBaseBeta = null;
+        gyroBaseGamma = null;
+        window.addEventListener('deviceorientation', onOrientation, true);
+        gyroEnabled = true;
+        btnGyro.classList.add('gyro-on');
+        btnGyro.textContent = '陀螺仪已开启';
+        hintText.textContent = '轻轻倾斜手机，感受 24K 鎏金与 3D 亮釉浮雕扫光';
+      } catch (err) {
+        hintText.textContent = '请通过 HTTPS 网址在手机浏览器打开以启用陀螺仪';
+      }
+    }
+
+    // Auto-enable on Android devices that don't require an iOS permission prompt
+    if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission !== 'function' && /Android/i.test(navigator.userAgent)) {
+      toggleGyro();
+    }
+
+    btnGyro.addEventListener('click', toggleGyro);
+
+    btnFlip.addEventListener('click', () => {
+      isFlipped = !isFlipped;
+      const baseTurn = Math.round(targetRotY / (Math.PI * 2)) * (Math.PI * 2);
+      targetRotY = baseTurn + (isFlipped ? Math.PI : 0);
+      btnFlip.textContent = isFlipped ? '翻转看正面' : '翻转看卡背';
+    });
+
+    btnReset.addEventListener('click', () => {
+      isFlipped = false;
+      targetRotX = 0;
+      targetRotY = 0;
+      gyroBaseBeta = null;
+      gyroBaseGamma = null;
+      btnFlip.textContent = '翻转看卡背';
+    });
+
+    tabKeke.addEventListener('click', () => { if (activeKey !== 'keke') selectCard('keke', true); });
+    tabLili.addEventListener('click', () => { if (activeKey !== 'lili') selectCard('lili', true); });
+
+    // Pointer Drag (Mobile Touch + Desktop Mouse)
+    canvas.addEventListener('pointerdown', (e) => {
+      isDragging = true;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      canvas.setPointerCapture(e.pointerId);
+    });
+    canvas.addEventListener('pointermove', (e) => {
+      if (isDragging) {
+        const dx = e.clientX - lastX;
+        const dy = e.clientY - lastY;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        targetRotY += dx * 0.0095;
+        targetRotX = THREE.MathUtils.clamp(targetRotX + dy * 0.0075, -0.75, 0.75);
+      } else if (!gyroEnabled && e.pointerType === 'mouse') {
+        // Desktop hover parallax simulating gyroscope!
+        const nx = (e.clientX / window.innerWidth) * 2 - 1;
+        const ny = (e.clientY / window.innerHeight) * 2 - 1;
+        gyroOffsetY = nx * 0.28;
+        gyroOffsetX = ny * 0.20;
+      }
+    });
+    const endDrag = () => { isDragging = false; };
+    canvas.addEventListener('pointerup', endDrag);
+    canvas.addEventListener('pointercancel', endDrag);
+
+    window.addEventListener('resize', () => {
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      updateCameraDistance();
+    });
+
+    // --- Animation Loop (Silky Spring-Damped Motion + Subtle Breathing Hover) ---
+    const clock = new THREE.Clock();
+    function animate() {
+      requestAnimationFrame(animate);
+      const t = clock.getElapsedTime();
+
+      const desiredX = targetRotX + gyroOffsetX + Math.sin(t * 1.1) * 0.018;
+      const desiredY = targetRotY + gyroOffsetY + Math.cos(t * 0.85) * 0.022;
+
+      curRotX += (desiredX - curRotX) * 0.11;
+      curRotY += (desiredY - curRotY) * 0.11;
+
+      cardPivot.rotation.x = curRotX;
+      cardPivot.rotation.y = curRotY;
+      cardPivot.position.y = Math.sin(t * 1.4) * 0.014;
+
+      // Keep lights gently chasing tilt so metallic gold & enamel specular highlights stay alive
+      keyLight.position.x = 1.6 + Math.sin(curRotY) * 1.4;
+      keyLight.position.y = 2.2 + Math.sin(curRotX) * 1.2;
+
+      renderer.render(scene, camera);
+    }
+    animate();
+  </script>
+</body>
+</html>
