@@ -67,32 +67,16 @@
   const PENTATONIC = [261.63, 293.66, 329.63, 392.0, 440.0, 523.25];
 
   function playNote(freq = 329.63, dur = 0.22, gainVal = 0.045) {
-    if (!state.audioOn) return;
-    try {
-      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      if (audioCtx.state === "suspended") audioCtx.resume();
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = "triangle";
-      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-      osc.frequency.exponentialRampToValueAtTime(freq * 0.992, audioCtx.currentTime + dur);
-      gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.0008, audioCtx.currentTime + dur);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start();
-      osc.stop(audioCtx.currentTime + dur);
-    } catch (_) {}
+    // UI click/hover SFX disabled per user preference (real BGM tracks remain unaffected)
+    return;
   }
 
   function playChord(indices = [0, 2, 4]) {
-    indices.forEach((idx, i) => {
-      setTimeout(() => playNote(PENTATONIC[idx % PENTATONIC.length], 0.34, 0.04), i * 65);
-    });
+    return;
   }
 
   function playHoverTick() {
-    playNote(PENTATONIC[Math.floor(Math.random() * 3) + 2], 0.09, 0.014);
+    return;
   }
 
   const BGM_CFG = CFG.bgm || { volume: 0.42, fadeMs: 1100, crossfadeSec: 2.2, tracks: [] };
