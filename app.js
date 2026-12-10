@@ -458,6 +458,20 @@
       squadTheater.renderSquadUI();
       squadTheater.resizeSquadCanvas();
     }
+    if (viewName === "cards") {
+      const frame = document.getElementById("cstg-cards-frame");
+      if (frame) {
+        if (!frame.getAttribute("src") && frame.dataset.src) {
+          requestAnimationFrame(() => {
+            frame.src = frame.dataset.src;
+          });
+        } else if (frame.contentWindow) {
+          try {
+            frame.contentWindow.postMessage({ type: "cstg-cards-resize" }, "*");
+          } catch (_) {}
+        }
+      }
+    }
   }
 
   // ===== 游戏级鼠标交互系统 =====
