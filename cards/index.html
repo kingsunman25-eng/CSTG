@@ -144,7 +144,7 @@
   </div>
 
   <script type="module">
-    import * as THREE from './three.module.js';
+    import * as THREE from './three.module.min.js';
 
     // Catch any unexpected mobile runtime error visibly instead of silent black screen
     window.addEventListener('error', (ev) => {
@@ -213,7 +213,7 @@
     function buildStudioEnv() {
       // 100% Universal Mobile-Safe CanvasTexture Equirectangular Softbox Dome
       // (Zero Float/HalfFloat WebGL extension dependency -> works on every iPhone, WeChat & Android!)
-      const ew = 512, eh = 256;
+      const ew = 256, eh = 128;
       const envCanvas = document.createElement('canvas');
       envCanvas.width = ew;
       envCanvas.height = eh;
@@ -427,23 +427,23 @@
         }
       };
 
-      const frontNorm = loadTexWithRetry(`textures/${prefix}_front_normal.webp?v=17`, false, () => tick('norm'));
+      const frontNorm = loadTexWithRetry(`textures/${prefix}_front_normal_opt.webp?v=21`, false, () => tick('norm'));
       const frontMat = new THREE.MeshPhysicalMaterial({
         color: 0xffffff,
-        map: loadTexWithRetry(`textures/${prefix}_front_color.jpg?v=17`, true, () => tick('color')),
+        map: loadTexWithRetry(`textures/${prefix}_front_color.webp?v=21`, true, () => tick('color')),
         emissive: new THREE.Color(0xffffff),
-        emissiveMap: loadTexWithRetry(`textures/${prefix}_front_emissive.jpg?v=17`, true, () => tick('emissive')),
+        emissiveMap: loadTexWithRetry(`textures/${prefix}_front_emissive.webp?v=21`, true, () => tick('emissive')),
         emissiveIntensity: 0.96,
-        metalnessMap: loadTexWithRetry(`textures/${prefix}_front_metal.jpg?v=17`, false, () => tick('metal')),
+        metalnessMap: loadTexWithRetry(`textures/${prefix}_front_metal.webp?v=21`, false, () => tick('metal')),
         metalness: 1.0,
-        roughnessMap: loadTexWithRetry(`textures/${prefix}_front_rough.jpg?v=17`, false, () => tick('rough')),
+        roughnessMap: loadTexWithRetry(`textures/${prefix}_front_rough.webp?v=21`, false, () => tick('rough')),
         roughness: 1.0,
-        specularIntensityMap: loadTexWithRetry(`textures/${prefix}_front_spec.jpg?v=17`, false, () => tick('spec')),
+        specularIntensityMap: loadTexWithRetry(`textures/${prefix}_front_spec.webp?v=21`, false, () => tick('spec')),
         specularIntensity: 1.0,
         normalMap: frontNorm,
         normalScale: new THREE.Vector2(1.45, 1.45),
         clearcoat: 1.0,
-        clearcoatMap: loadTexWithRetry(`textures/${prefix}_front_coat.jpg?v=17`, false, () => tick('coat')),
+        clearcoatMap: loadTexWithRetry(`textures/${prefix}_front_coat.webp?v=21`, false, () => tick('coat')),
         clearcoatRoughness: 0.02,
         clearcoatNormalMap: frontNorm,
         clearcoatNormalScale: new THREE.Vector2(1.20, 1.20),
@@ -453,14 +453,14 @@
     }
 
     function buildBackMat(prefix) {
-      const backMetal = loadTexWithRetry(`textures/${prefix}_back_metal.jpg?v=18`, false);
-      const backNorm = loadTexWithRetry(`textures/${prefix}_back_normal.webp?v=18`, false);
+      const backMetal = loadTexWithRetry(`textures/${prefix}_back_metal.webp?v=21`, false);
+      const backNorm = loadTexWithRetry(`textures/${prefix}_back_normal_opt.webp?v=21`, false);
       return new THREE.MeshPhysicalMaterial({
         color: 0xffffff,
-        map: loadTexWithRetry(`textures/${prefix}_back_color.jpg?v=18`, true),
+        map: loadTexWithRetry(`textures/${prefix}_back_color.webp?v=21`, true),
         metalnessMap: backMetal,
         metalness: 1.0,
-        roughnessMap: loadTexWithRetry(`textures/${prefix}_back_rough.jpg?v=18`, false),
+        roughnessMap: loadTexWithRetry(`textures/${prefix}_back_rough.webp?v=21`, false),
         roughness: 1.0,
         normalMap: backNorm,
         normalScale: new THREE.Vector2(1.15, 1.15),
