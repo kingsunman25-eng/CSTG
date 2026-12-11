@@ -301,11 +301,11 @@
       return s;
     }
 
-    const CARD_W = 1.0, CARD_H = 1.428, CARD_R = 0.048, CARD_T = 0.022;
+    const CARD_W = 1.0, CARD_H = 1.428, CARD_R = 0.046, CARD_T = 0.013;
     const shape = createRoundedCardShape(CARD_W, CARD_H, CARD_R);
 
     function makeFaceGeo(flipU) {
-      const geo = new THREE.ShapeGeometry(shape, 24);
+      const geo = new THREE.ShapeGeometry(shape, 48);
       const pos = geo.attributes.position;
       const uv = geo.attributes.uv;
       for (let i = 0; i < pos.count; i++) {
@@ -321,22 +321,43 @@
     const frontGeo = makeFaceGeo(false);
     const backGeo = makeFaceGeo(false);
 
-    // 24K Solid-Gold Extruded Edge Band
+    // Precision CNC Micro-Chamfered Brushed Champagne-Gold Metal Core Edge
     const edgeGeo = new THREE.ExtrudeGeometry(shape, {
       depth: CARD_T,
       bevelEnabled: true,
-      bevelThickness: 0.004,
-      bevelSize: 0.0035,
-      bevelSegments: 3,
-      curveSegments: 24,
+      bevelThickness: 0.0022,
+      bevelSize: 0.0014,
+      bevelSegments: 6,
+      curveSegments: 48,
     });
     edgeGeo.center();
 
-    const edgeMat = new THREE.MeshStandardMaterial({
-      color: 0xe3b860,
-      metalness: 0.98,
-      roughness: 0.16,
-      envMapIntensity: 1.42,
+    // Subtle procedural brushed-metal grain along the slim edge band
+    const brushedCanvas = document.createElement('canvas');
+    brushedCanvas.width = 256;
+    brushedCanvas.height = 64;
+    const bctx = brushedCanvas.getContext('2d');
+    bctx.fillStyle = '#c8a96c';
+    bctx.fillRect(0, 0, 256, 64);
+    for (let y = 0; y < 64; y++) {
+      const shade = 175 + Math.floor(Math.sin(y * 1.7) * 18 + (Math.random() - 0.5) * 24);
+      bctx.fillStyle = `rgb(${Math.min(242, shade + 24)}, ${Math.min(206, shade - 4)}, ${Math.min(138, shade - 58)})`;
+      bctx.fillRect(0, y, 256, 1);
+    }
+    const brushedTex = new THREE.CanvasTexture(brushedCanvas);
+    brushedTex.wrapS = THREE.RepeatWrapping;
+    brushedTex.wrapT = THREE.RepeatWrapping;
+    brushedTex.repeat.set(3, 1);
+    brushedTex.colorSpace = THREE.SRGBColorSpace;
+
+    const edgeMat = new THREE.MeshPhysicalMaterial({
+      color: 0xd8b97a,
+      map: brushedTex,
+      metalness: 0.96,
+      roughness: 0.24,
+      clearcoat: 0.65,
+      clearcoatRoughness: 0.08,
+      envMapIntensity: 1.95,
     });
 
     const cardPivot = new THREE.Group();
@@ -344,11 +365,11 @@
 
     const edgeMesh = new THREE.Mesh(edgeGeo, edgeMat);
     const frontMesh = new THREE.Mesh(frontGeo, new THREE.MeshPhysicalMaterial());
-    frontMesh.position.z = CARD_T / 2 + 0.0042;
+    frontMesh.position.z = CARD_T / 2 + 0.0023;
 
     const backMesh = new THREE.Mesh(backGeo, new THREE.MeshPhysicalMaterial());
     backMesh.rotation.y = Math.PI;
-    backMesh.position.z = -(CARD_T / 2 + 0.0042);
+    backMesh.position.z = -(CARD_T / 2 + 0.0023);
 
     cardPivot.add(edgeMesh, frontMesh, backMesh);
 
