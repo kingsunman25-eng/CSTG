@@ -174,7 +174,7 @@
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.toneMapping = THREE.NeutralToneMapping;
-    renderer.toneMappingExposure = 1.02;
+    renderer.toneMappingExposure = 1.16;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
 
     const scene = new THREE.Scene();
@@ -271,17 +271,17 @@
     scene.environment = envStudio;
 
     // --- Real-Time Pure Neutral + Warm Champagne Studio Lights (ZERO cyan/blue mix on gold!) ---
-    const hemiLight = new THREE.HemisphereLight(0xffffff, 0x4c4a48, 1.05);
+    const hemiLight = new THREE.HemisphereLight(0xffffff, 0x585654, 1.28);
     scene.add(hemiLight);
-    const keyLight = new THREE.DirectionalLight(0xffffff, 1.75);
+    const keyLight = new THREE.DirectionalLight(0xffffff, 2.05);
     keyLight.position.set(1.6, 2.4, 3.6);
     scene.add(keyLight);
 
-    const rimLight = new THREE.DirectionalLight(0xfff2d8, 1.35);
+    const rimLight = new THREE.DirectionalLight(0xfff2d8, 1.58);
     rimLight.position.set(-2.8, 0.8, 2.2);
     scene.add(rimLight);
 
-    const backKey = new THREE.DirectionalLight(0xffffff, 1.75);
+    const backKey = new THREE.DirectionalLight(0xffffff, 2.05);
     backKey.position.set(-1.5, 2.2, -3.6);
     scene.add(backKey);
 
@@ -427,27 +427,27 @@
         }
       };
 
-      const frontNorm = loadTexWithRetry(`textures/${prefix}_front_normal_opt.webp?v=21`, false, () => tick('norm'));
+      const frontNorm = loadTexWithRetry(`textures/${prefix}_front_normal_opt.webp?v=22`, false, () => tick('norm'));
       const frontMat = new THREE.MeshPhysicalMaterial({
         color: 0xffffff,
-        map: loadTexWithRetry(`textures/${prefix}_front_color.webp?v=21`, true, () => tick('color')),
+        map: loadTexWithRetry(`textures/${prefix}_front_color.webp?v=22`, true, () => tick('color')),
         emissive: new THREE.Color(0xffffff),
-        emissiveMap: loadTexWithRetry(`textures/${prefix}_front_emissive.webp?v=21`, true, () => tick('emissive')),
-        emissiveIntensity: 0.96,
-        metalnessMap: loadTexWithRetry(`textures/${prefix}_front_metal.webp?v=21`, false, () => tick('metal')),
+        emissiveMap: loadTexWithRetry(`textures/${prefix}_front_emissive.webp?v=22`, true, () => tick('emissive')),
+        emissiveIntensity: 1.05,
+        metalnessMap: loadTexWithRetry(`textures/${prefix}_front_metal.webp?v=22`, false, () => tick('metal')),
         metalness: 1.0,
-        roughnessMap: loadTexWithRetry(`textures/${prefix}_front_rough.webp?v=21`, false, () => tick('rough')),
+        roughnessMap: loadTexWithRetry(`textures/${prefix}_front_rough.webp?v=22`, false, () => tick('rough')),
         roughness: 1.0,
-        specularIntensityMap: loadTexWithRetry(`textures/${prefix}_front_spec.webp?v=21`, false, () => tick('spec')),
+        specularIntensityMap: loadTexWithRetry(`textures/${prefix}_front_spec.webp?v=22`, false, () => tick('spec')),
         specularIntensity: 1.0,
         normalMap: frontNorm,
         normalScale: new THREE.Vector2(1.45, 1.45),
         clearcoat: 1.0,
-        clearcoatMap: loadTexWithRetry(`textures/${prefix}_front_coat.webp?v=21`, false, () => tick('coat')),
+        clearcoatMap: loadTexWithRetry(`textures/${prefix}_front_coat.webp?v=22`, false, () => tick('coat')),
         clearcoatRoughness: 0.02,
         clearcoatNormalMap: frontNorm,
         clearcoatNormalScale: new THREE.Vector2(1.20, 1.20),
-        envMapIntensity: 2.35,
+        envMapIntensity: 2.55,
       });
       return frontMat;
     }
@@ -469,7 +469,7 @@
         clearcoatRoughness: 0.05,
         clearcoatNormalMap: backNorm,
         clearcoatNormalScale: new THREE.Vector2(0.65, 0.65),
-        envMapIntensity: 2.20,
+        envMapIntensity: 2.45,
       });
     }
 
