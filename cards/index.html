@@ -6,28 +6,28 @@
   <title>CSTG · 2026 典藏鎏金实体卡 3D 预览</title>
   <style>
     :root {
-      --bg-a: #060912;
-      --bg-b: #0c172c;
-      --gold: #ebc576;
-      --gold-dim: rgba(235, 197, 118, 0.42);
-      --accent: #5ec2ff;
-      --glass: rgba(14, 17, 26, 0.68);
+      --bg-a: #0a1020;
+      --bg-b: #152748;
+      --gold: #f0cc7e;
+      --gold-dim: rgba(240, 204, 126, 0.48);
+      --accent: #66c8ff;
+      --glass: rgba(18, 22, 34, 0.66);
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
     html, body {
       margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
       background: radial-gradient(circle at 50% 42%, var(--bg-b) 0%, var(--bg-a) 72%);
-      color: #f3ede0;
+      color: #f6f1e6;
       font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
       transition: background 0.6s ease;
     }
     body.theme-purple {
-      background: radial-gradient(circle at 50% 35%, #261438 0%, #0d0716 62%, #050409 100%);
+      background: radial-gradient(circle at 50% 35%, #371e52 0%, #160c24 62%, #0a0712 100%);
     }
     body.theme-red {
-      --bg-a: #0e0608;
-      --bg-b: #280b12;
-      --accent: #ff5b6e;
+      --bg-a: #160a0e;
+      --bg-b: #3a121d;
+      --accent: #ff6678;
     }
     #stage {
       position: fixed; inset: 0; width: 100%; height: 100%;
@@ -180,7 +180,7 @@
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.toneMapping = THREE.NeutralToneMapping;
-    renderer.toneMappingExposure = 1.16;
+    renderer.toneMappingExposure = 1.34;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
 
     const scene = new THREE.Scene();
@@ -277,17 +277,17 @@
     scene.environment = envStudio;
 
     // --- Real-Time Pure Neutral + Warm Champagne Studio Lights (ZERO cyan/blue mix on gold!) ---
-    const hemiLight = new THREE.HemisphereLight(0xffffff, 0x585654, 1.28);
+    const hemiLight = new THREE.HemisphereLight(0xffffff, 0x706e6b, 1.58);
     scene.add(hemiLight);
-    const keyLight = new THREE.DirectionalLight(0xffffff, 2.05);
+    const keyLight = new THREE.DirectionalLight(0xffffff, 2.45);
     keyLight.position.set(1.6, 2.4, 3.6);
     scene.add(keyLight);
 
-    const rimLight = new THREE.DirectionalLight(0xfff2d8, 1.58);
+    const rimLight = new THREE.DirectionalLight(0xfff4dc, 1.88);
     rimLight.position.set(-2.8, 0.8, 2.2);
     scene.add(rimLight);
 
-    const backKey = new THREE.DirectionalLight(0xffffff, 2.05);
+    const backKey = new THREE.DirectionalLight(0xffffff, 2.45);
     backKey.position.set(-1.5, 2.2, -3.6);
     scene.add(backKey);
 
@@ -460,7 +460,7 @@
         map: loadTexWithRetry(`textures/${prefix}_front_color.webp?v=24`, true, () => tick('color')),
         emissive: new THREE.Color(0xffffff),
         emissiveMap: loadTexWithRetry(`textures/${prefix}_front_emissive.webp?v=24`, true, () => tick('emissive')),
-        emissiveIntensity: 1.05,
+        emissiveIntensity: 1.18,
         metalnessMap: loadTexWithRetry(`textures/${prefix}_front_metal.webp?v=24`, false, () => tick('metal')),
         metalness: 1.0,
         roughnessMap: loadTexWithRetry(`textures/${prefix}_front_rough.webp?v=24`, false, () => tick('rough')),
@@ -474,7 +474,7 @@
         clearcoatRoughness: 0.02,
         clearcoatNormalMap: frontNorm,
         clearcoatNormalScale: new THREE.Vector2(1.20, 1.20),
-        envMapIntensity: 2.55,
+        envMapIntensity: 2.90,
       });
       return frontMat;
     }
@@ -496,7 +496,7 @@
         clearcoatRoughness: 0.05,
         clearcoatNormalMap: backNorm,
         clearcoatNormalScale: new THREE.Vector2(0.65, 0.65),
-        envMapIntensity: 2.45,
+        envMapIntensity: 2.80,
       });
     }
 
