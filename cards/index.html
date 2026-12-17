@@ -21,6 +21,9 @@
       font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
       transition: background 0.6s ease;
     }
+    body.theme-purple {
+      background: radial-gradient(circle at 50% 35%, #261438 0%, #0d0716 62%, #050409 100%);
+    }
     body.theme-red {
       --bg-a: #0e0608;
       --bg-b: #280b12;
@@ -77,6 +80,7 @@
     }
     .tab-btn.blue .dot { background: #5ec2ff; box-shadow: 0 0 8px #5ec2ff; }
     .tab-btn.red .dot { background: #ff5468; box-shadow: 0 0 8px #ff5468; }
+    .tab-btn.purple .dot { background: #c47cff; box-shadow: 0 0 8px #c47cff; }
     .tab-btn.active {
       background: linear-gradient(135deg, rgba(235, 197, 118, 0.24), rgba(235, 197, 118, 0.08));
       color: #fff6df;
@@ -139,6 +143,7 @@
       <div class="card-switch">
         <button class="tab-btn blue active" id="tabKeke"><span class="dot"></span>可可or · 01/10</button>
         <button class="tab-btn red" id="tabLili"><span class="dot"></span>李李超欧 · 02/10</button>
+        <button class="tab-btn purple" id="tabXiwen"><span class="dot"></span>是希文吖、 · 03/10</button>
       </div>
     </div>
   </div>
@@ -163,6 +168,7 @@
     const btnReset = document.getElementById('btnReset');
     const tabKeke = document.getElementById('tabKeke');
     const tabLili = document.getElementById('tabLili');
+    const tabXiwen = document.getElementById('tabXiwen');
 
     // Add subtle top clearance when embedded inside CSTG official site iframe
     if (window.self !== window.top) {
@@ -442,29 +448,29 @@
             // Background-load back & second card AFTER first card is cleanly visible!
             setTimeout(() => {
               ensureBackLoaded('keke');
-              setTimeout(() => ensureCardLoaded('lili'), 900);
+              setTimeout(() => { ensureCardLoaded('lili'); setTimeout(() => ensureCardLoaded('xiwen'), 1100); }, 900);
             }, 300);
           }
         }
       };
 
-      const frontNorm = loadTexWithRetry(`textures/${prefix}_front_normal_opt.webp?v=22`, false, () => tick('norm'));
+      const frontNorm = loadTexWithRetry(`textures/${prefix}_front_normal_opt.webp?v=24`, false, () => tick('norm'));
       const frontMat = new THREE.MeshPhysicalMaterial({
         color: 0xffffff,
-        map: loadTexWithRetry(`textures/${prefix}_front_color.webp?v=22`, true, () => tick('color')),
+        map: loadTexWithRetry(`textures/${prefix}_front_color.webp?v=24`, true, () => tick('color')),
         emissive: new THREE.Color(0xffffff),
-        emissiveMap: loadTexWithRetry(`textures/${prefix}_front_emissive.webp?v=22`, true, () => tick('emissive')),
+        emissiveMap: loadTexWithRetry(`textures/${prefix}_front_emissive.webp?v=24`, true, () => tick('emissive')),
         emissiveIntensity: 1.05,
-        metalnessMap: loadTexWithRetry(`textures/${prefix}_front_metal.webp?v=22`, false, () => tick('metal')),
+        metalnessMap: loadTexWithRetry(`textures/${prefix}_front_metal.webp?v=24`, false, () => tick('metal')),
         metalness: 1.0,
-        roughnessMap: loadTexWithRetry(`textures/${prefix}_front_rough.webp?v=22`, false, () => tick('rough')),
+        roughnessMap: loadTexWithRetry(`textures/${prefix}_front_rough.webp?v=24`, false, () => tick('rough')),
         roughness: 1.0,
-        specularIntensityMap: loadTexWithRetry(`textures/${prefix}_front_spec.webp?v=22`, false, () => tick('spec')),
+        specularIntensityMap: loadTexWithRetry(`textures/${prefix}_front_spec.webp?v=24`, false, () => tick('spec')),
         specularIntensity: 1.0,
         normalMap: frontNorm,
         normalScale: new THREE.Vector2(1.45, 1.45),
         clearcoat: 1.0,
-        clearcoatMap: loadTexWithRetry(`textures/${prefix}_front_coat.webp?v=22`, false, () => tick('coat')),
+        clearcoatMap: loadTexWithRetry(`textures/${prefix}_front_coat.webp?v=24`, false, () => tick('coat')),
         clearcoatRoughness: 0.02,
         clearcoatNormalMap: frontNorm,
         clearcoatNormalScale: new THREE.Vector2(1.20, 1.20),
@@ -474,14 +480,14 @@
     }
 
     function buildBackMat(prefix) {
-      const backMetal = loadTexWithRetry(`textures/${prefix}_back_metal.webp?v=21`, false);
-      const backNorm = loadTexWithRetry(`textures/${prefix}_back_normal_opt.webp?v=21`, false);
+      const backMetal = loadTexWithRetry(`textures/${prefix}_back_metal.webp?v=24`, false);
+      const backNorm = loadTexWithRetry(`textures/${prefix}_back_normal_opt.webp?v=24`, false);
       return new THREE.MeshPhysicalMaterial({
         color: 0xffffff,
-        map: loadTexWithRetry(`textures/${prefix}_back_color.webp?v=21`, true),
+        map: loadTexWithRetry(`textures/${prefix}_back_color.webp?v=24`, true),
         metalnessMap: backMetal,
         metalness: 1.0,
-        roughnessMap: loadTexWithRetry(`textures/${prefix}_back_rough.webp?v=21`, false),
+        roughnessMap: loadTexWithRetry(`textures/${prefix}_back_rough.webp?v=24`, false),
         roughness: 1.0,
         normalMap: backNorm,
         normalScale: new THREE.Vector2(1.15, 1.15),
@@ -527,10 +533,11 @@
       const entry = ensureCardLoaded(key);
       frontMesh.material = entry.frontMat;
       backMesh.material = entry.backMat || ensureBackLoaded(key);
-      const isRed = key === 'lili';
-      document.body.classList.toggle('theme-red', isRed);
-      tabKeke.classList.toggle('active', !isRed);
-      tabLili.classList.toggle('active', isRed);
+      document.body.classList.toggle('theme-red', key === 'lili');
+      document.body.classList.toggle('theme-purple', key === 'xiwen');
+      tabKeke.classList.toggle('active', key === 'keke');
+      tabLili.classList.toggle('active', key === 'lili');
+      tabXiwen.classList.toggle('active', key === 'xiwen');
       scene.environment = envStudio;
       rimLight.color.setHex(0xfff2d8);
       if (animateSpin) {
@@ -627,6 +634,7 @@
 
     tabKeke.addEventListener('click', () => { if (activeKey !== 'keke') selectCard('keke', true); });
     tabLili.addEventListener('click', () => { if (activeKey !== 'lili') selectCard('lili', true); });
+    tabXiwen.addEventListener('click', () => { if (activeKey !== 'xiwen') selectCard('xiwen', true); });
 
     // Pointer Drag (Mobile Touch + Desktop Mouse)
     canvas.addEventListener('pointerdown', (e) => {
