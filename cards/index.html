@@ -141,9 +141,9 @@
     </div>
     <div class="row">
       <div class="card-switch">
-        <button class="tab-btn blue active" id="tabKeke"><span class="dot"></span>可可or · 01/10</button>
+        <button class="tab-btn purple active" id="tabXiwen"><span class="dot"></span>是希文吖、 · 03/10</button>
         <button class="tab-btn red" id="tabLili"><span class="dot"></span>李李超欧 · 02/10</button>
-        <button class="tab-btn purple" id="tabXiwen"><span class="dot"></span>是希文吖、 · 03/10</button>
+        <button class="tab-btn blue" id="tabKeke"><span class="dot"></span>可可or · 01/10</button>
       </div>
     </div>
   </div>
@@ -445,10 +445,10 @@
           if (!kekeFrontReady && colorOk && emissiveOk) {
             kekeFrontReady = true;
             loaderEl.classList.add('hidden');
-            // Background-load back & second card AFTER first card is cleanly visible!
+            // Background-load back & other cards AFTER first card is cleanly visible!
             setTimeout(() => {
-              ensureBackLoaded('keke');
-              setTimeout(() => { ensureCardLoaded('lili'); setTimeout(() => ensureCardLoaded('xiwen'), 1100); }, 900);
+              ensureBackLoaded('xiwen');
+              setTimeout(() => { ensureCardLoaded('lili'); setTimeout(() => ensureCardLoaded('keke'), 1100); }, 900);
             }, 300);
           }
         }
@@ -503,7 +503,7 @@
     function ensureCardLoaded(key) {
       if (!cardCache[key]) {
         cardCache[key] = {
-          frontMat: buildFrontMat(key, key === 'keke'),
+          frontMat: buildFrontMat(key, key === 'xiwen'),
           backMat: null,
         };
       }
@@ -527,7 +527,7 @@
       }
     }, 16000);
 
-    let activeKey = 'keke';
+    let activeKey = 'xiwen';
     function selectCard(key, animateSpin = true) {
       activeKey = key;
       const entry = ensureCardLoaded(key);
@@ -544,12 +544,14 @@
         targetRotY += Math.PI * 2;
       }
     }
-    // Load ONLY keke front first for instant mobile startup!
-    const initEntry = ensureCardLoaded('keke');
+    // Load ONLY xiwen front first for instant mobile startup!
+    const initEntry = ensureCardLoaded('xiwen');
     frontMesh.material = initEntry.frontMat;
     document.body.classList.remove('theme-red');
-    tabKeke.classList.add('active');
+    document.body.classList.add('theme-purple');
+    tabXiwen.classList.add('active');
     tabLili.classList.remove('active');
+    tabKeke.classList.remove('active');
     scene.environment = envStudio;
     rimLight.color.setHex(0xfff2d8);
 
