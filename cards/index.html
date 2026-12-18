@@ -454,23 +454,23 @@
         }
       };
 
-      const frontNorm = loadTexWithRetry(`textures/${prefix}_front_normal_opt.webp?v=27`, false, () => tick('norm'));
+      const frontNorm = loadTexWithRetry(`textures/${prefix}_front_normal_opt.webp?v=28`, false, () => tick('norm'));
       const frontMat = new THREE.MeshPhysicalMaterial({
         color: 0xffffff,
-        map: loadTexWithRetry(`textures/${prefix}_front_color.webp?v=27`, true, () => tick('color')),
+        map: loadTexWithRetry(`textures/${prefix}_front_color.webp?v=28`, true, () => tick('color')),
         emissive: new THREE.Color(0xffffff),
-        emissiveMap: loadTexWithRetry(`textures/${prefix}_front_emissive.webp?v=27`, true, () => tick('emissive')),
+        emissiveMap: loadTexWithRetry(`textures/${prefix}_front_emissive.webp?v=28`, true, () => tick('emissive')),
         emissiveIntensity: 1.18,
-        metalnessMap: loadTexWithRetry(`textures/${prefix}_front_metal.webp?v=27`, false, () => tick('metal')),
+        metalnessMap: loadTexWithRetry(`textures/${prefix}_front_metal.webp?v=28`, false, () => tick('metal')),
         metalness: 1.0,
-        roughnessMap: loadTexWithRetry(`textures/${prefix}_front_rough.webp?v=27`, false, () => tick('rough')),
+        roughnessMap: loadTexWithRetry(`textures/${prefix}_front_rough.webp?v=28`, false, () => tick('rough')),
         roughness: 1.0,
-        specularIntensityMap: loadTexWithRetry(`textures/${prefix}_front_spec.webp?v=27`, false, () => tick('spec')),
+        specularIntensityMap: loadTexWithRetry(`textures/${prefix}_front_spec.webp?v=28`, false, () => tick('spec')),
         specularIntensity: 1.0,
         normalMap: frontNorm,
         normalScale: new THREE.Vector2(1.45, 1.45),
         clearcoat: 1.0,
-        clearcoatMap: loadTexWithRetry(`textures/${prefix}_front_coat.webp?v=27`, false, () => tick('coat')),
+        clearcoatMap: loadTexWithRetry(`textures/${prefix}_front_coat.webp?v=28`, false, () => tick('coat')),
         clearcoatRoughness: 0.02,
         clearcoatNormalMap: frontNorm,
         clearcoatNormalScale: new THREE.Vector2(1.20, 1.20),
@@ -480,14 +480,14 @@
     }
 
     function buildBackMat(prefix) {
-      const backMetal = loadTexWithRetry(`textures/${prefix}_back_metal.webp?v=27`, false);
-      const backNorm = loadTexWithRetry(`textures/${prefix}_back_normal_opt.webp?v=27`, false);
+      const backMetal = loadTexWithRetry(`textures/${prefix}_back_metal.webp?v=28`, false);
+      const backNorm = loadTexWithRetry(`textures/${prefix}_back_normal_opt.webp?v=28`, false);
       return new THREE.MeshPhysicalMaterial({
         color: 0xffffff,
-        map: loadTexWithRetry(`textures/${prefix}_back_color.webp?v=27`, true),
+        map: loadTexWithRetry(`textures/${prefix}_back_color.webp?v=28`, true),
         metalnessMap: backMetal,
         metalness: 1.0,
-        roughnessMap: loadTexWithRetry(`textures/${prefix}_back_rough.webp?v=27`, false),
+        roughnessMap: loadTexWithRetry(`textures/${prefix}_back_rough.webp?v=28`, false),
         roughness: 1.0,
         normalMap: backNorm,
         normalScale: new THREE.Vector2(1.15, 1.15),
