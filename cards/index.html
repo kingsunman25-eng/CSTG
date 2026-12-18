@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>CSTG · 2026 典藏鎏金实体卡 3D 预览</title>
+  <link rel="modulepreload" href="./three.module.min.js" />
+  <link rel="preload" as="image" href="textures/xiwen_front_color.webp?v=29" fetchpriority="high" />
+  <link rel="preload" as="image" href="textures/xiwen_front_emissive.webp?v=29" fetchpriority="high" />
   <style>
     :root {
       --bg-a: #0a1020;
@@ -432,7 +435,15 @@
     let kekeFrontCount = 0;
     const KEKE_FRONT_TOTAL = 7;
 
+    const CARD_VER = { xiwen: '29', lili: '24', keke: '24' };
+
+    // Register local Cache-First Service Worker so Three.js & WebP textures load instantly on repeat visits
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
     function buildFrontMat(prefix, trackInitial) {
+      const ver = CARD_VER[prefix] || '29';
       let colorOk = false, emissiveOk = false;
       const tick = (tag) => {
         if (tag === 'color') colorOk = true;
@@ -454,23 +465,23 @@
         }
       };
 
-      const frontNorm = loadTexWithRetry(`textures/${prefix}_front_normal_opt.webp?v=28`, false, () => tick('norm'));
+      const frontNorm = loadTexWithRetry(`textures/${prefix}_front_normal_opt.webp?v=${ver}`, false, () => tick('norm'));
       const frontMat = new THREE.MeshPhysicalMaterial({
         color: 0xffffff,
-        map: loadTexWithRetry(`textures/${prefix}_front_color.webp?v=28`, true, () => tick('color')),
+        map: loadTexWithRetry(`textures/${prefix}_front_color.webp?v=${ver}`, true, () => tick('color')),
         emissive: new THREE.Color(0xffffff),
-        emissiveMap: loadTexWithRetry(`textures/${prefix}_front_emissive.webp?v=28`, true, () => tick('emissive')),
+        emissiveMap: loadTexWithRetry(`textures/${prefix}_front_emissive.webp?v=${ver}`, true, () => tick('emissive')),
         emissiveIntensity: 1.18,
-        metalnessMap: loadTexWithRetry(`textures/${prefix}_front_metal.webp?v=28`, false, () => tick('metal')),
+        metalnessMap: loadTexWithRetry(`textures/${prefix}_front_metal.webp?v=${ver}`, false, () => tick('metal')),
         metalness: 1.0,
-        roughnessMap: loadTexWithRetry(`textures/${prefix}_front_rough.webp?v=28`, false, () => tick('rough')),
+        roughnessMap: loadTexWithRetry(`textures/${prefix}_front_rough.webp?v=${ver}`, false, () => tick('rough')),
         roughness: 1.0,
-        specularIntensityMap: loadTexWithRetry(`textures/${prefix}_front_spec.webp?v=28`, false, () => tick('spec')),
+        specularIntensityMap: loadTexWithRetry(`textures/${prefix}_front_spec.webp?v=${ver}`, false, () => tick('spec')),
         specularIntensity: 1.0,
         normalMap: frontNorm,
         normalScale: new THREE.Vector2(1.45, 1.45),
         clearcoat: 1.0,
-        clearcoatMap: loadTexWithRetry(`textures/${prefix}_front_coat.webp?v=28`, false, () => tick('coat')),
+        clearcoatMap: loadTexWithRetry(`textures/${prefix}_front_coat.webp?v=${ver}`, false, () => tick('coat')),
         clearcoatRoughness: 0.02,
         clearcoatNormalMap: frontNorm,
         clearcoatNormalScale: new THREE.Vector2(1.20, 1.20),
@@ -480,14 +491,15 @@
     }
 
     function buildBackMat(prefix) {
-      const backMetal = loadTexWithRetry(`textures/${prefix}_back_metal.webp?v=28`, false);
-      const backNorm = loadTexWithRetry(`textures/${prefix}_back_normal_opt.webp?v=28`, false);
+      const ver = CARD_VER[prefix] || '29';
+      const backMetal = loadTexWithRetry(`textures/${prefix}_back_metal.webp?v=${ver}`, false);
+      const backNorm = loadTexWithRetry(`textures/${prefix}_back_normal_opt.webp?v=${ver}`, false);
       return new THREE.MeshPhysicalMaterial({
         color: 0xffffff,
-        map: loadTexWithRetry(`textures/${prefix}_back_color.webp?v=28`, true),
+        map: loadTexWithRetry(`textures/${prefix}_back_color.webp?v=${ver}`, true),
         metalnessMap: backMetal,
         metalness: 1.0,
-        roughnessMap: loadTexWithRetry(`textures/${prefix}_back_rough.webp?v=28`, false),
+        roughnessMap: loadTexWithRetry(`textures/${prefix}_back_rough.webp?v=${ver}`, false),
         roughness: 1.0,
         normalMap: backNorm,
         normalScale: new THREE.Vector2(1.15, 1.15),
