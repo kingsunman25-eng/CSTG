@@ -74,12 +74,37 @@
       background: var(--glass); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
       border: 1px solid rgba(235, 197, 118, 0.24);
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      max-width: calc(100vw - 24px);
     }
     .tab-btn {
       border: none; background: transparent; color: rgba(243, 237, 224, 0.72);
       padding: 8px 16px; border-radius: 999px; font-size: 13px; font-weight: 600;
       letter-spacing: 0.04em; cursor: pointer; transition: all 0.28s ease;
-      display: inline-flex; align-items: center; gap: 6px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      white-space: nowrap; flex-shrink: 0;
+    }
+    @media (max-width: 600px) {
+      .bottom-dock { padding: 0 12px; gap: 8px; }
+      .card-switch {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 4px;
+        padding: 5px;
+        border-radius: 18px;
+        width: 100%;
+        max-width: 360px;
+      }
+      .tab-btn {
+        padding: 8px 10px;
+        font-size: 12px;
+        letter-spacing: 0.02em;
+        border-radius: 13px;
+        gap: 5px;
+      }
+      .action-btn {
+        padding: 7px 13px;
+        font-size: 12px;
+      }
     }
     .tab-btn .dot {
       width: 7px; height: 7px; border-radius: 50%; display: inline-block;
