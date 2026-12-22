@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>CSTG · 2026 典藏鎏金实体卡 3D 预览</title>
   <link rel="modulepreload" href="./three.module.min.js" />
-  <link rel="preload" as="image" href="textures/yuchujiu_front_color.webp?v=37" fetchpriority="high" />
-  <link rel="preload" as="image" href="textures/yuchujiu_front_emissive.webp?v=37" fetchpriority="high" />
+  <link rel="preload" as="image" href="textures/yuchujiu_front_color.webp?v=39" fetchpriority="high" />
+  <link rel="preload" as="image" href="textures/yuchujiu_front_emissive.webp?v=39" fetchpriority="high" />
   <style>
     :root {
       --bg-a: #0a1020;
@@ -24,8 +24,8 @@
       font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
       transition: background 0.6s ease;
     }
-    body.theme-orange {
-      background: radial-gradient(circle at 50% 35%, #4a230b 0%, #1d0d06 62%, #0c0705 100%);
+    body.theme-pink {
+      background: radial-gradient(circle at 50% 35%, #4d1935 0%, #1f0a17 62%, #0c060a 100%);
     }
     body.theme-purple {
       background: radial-gradient(circle at 50% 35%, #371e52 0%, #160c24 62%, #0a0712 100%);
@@ -114,7 +114,7 @@
     .tab-btn .dot {
       width: 7px; height: 7px; border-radius: 50%; display: inline-block;
     }
-    .tab-btn.orange .dot { background: #ff9447; box-shadow: 0 0 8px #ff9447; }
+    .tab-btn.pink .dot { background: #ff77b7; box-shadow: 0 0 8px #ff77b7; }
     .tab-btn.blue .dot { background: #5ec2ff; box-shadow: 0 0 8px #5ec2ff; }
     .tab-btn.red .dot { background: #ff5468; box-shadow: 0 0 8px #ff5468; }
     .tab-btn.purple .dot { background: #c47cff; box-shadow: 0 0 8px #c47cff; }
@@ -178,7 +178,7 @@
     </div>
     <div class="row">
       <div class="card-switch">
-        <button class="tab-btn orange active" id="tabYuchujiu"><span class="dot"></span>余初九</button>
+        <button class="tab-btn pink active" id="tabYuchujiu"><span class="dot"></span>余初九</button>
         <button class="tab-btn purple" id="tabXiwen"><span class="dot"></span>是希文吖、</button>
         <button class="tab-btn red" id="tabLili"><span class="dot"></span>李李超欧</button>
         <button class="tab-btn blue" id="tabKeke"><span class="dot"></span>可可or</button>
@@ -484,7 +484,7 @@
     let kekeFrontCount = 0;
     const KEKE_FRONT_TOTAL = 7;
 
-    const CARD_VER = { yuchujiu: '37', xiwen: '29', lili: '24', keke: '24' };
+    const CARD_VER = { yuchujiu: '39', xiwen: '29', lili: '24', keke: '24' };
 
     // Register local Cache-First Service Worker so Three.js & WebP textures load instantly on repeat visits
     if ('serviceWorker' in navigator) {
@@ -593,7 +593,7 @@
       const entry = ensureCardLoaded(key);
       frontMesh.material = entry.frontMat;
       backMesh.material = entry.backMat || ensureBackLoaded(key);
-      document.body.classList.toggle('theme-orange', key === 'yuchujiu');
+      document.body.classList.toggle('theme-pink', key === 'yuchujiu');
       document.body.classList.toggle('theme-red', key === 'lili');
       document.body.classList.toggle('theme-purple', key === 'xiwen');
       tabYuchujiu.classList.toggle('active', key === 'yuchujiu');
@@ -610,7 +610,7 @@
     const initEntry = ensureCardLoaded('yuchujiu');
     frontMesh.material = initEntry.frontMat;
     document.body.classList.remove('theme-red', 'theme-purple');
-    document.body.classList.add('theme-orange');
+    document.body.classList.add('theme-pink');
     tabYuchujiu.classList.add('active');
     tabXiwen.classList.remove('active');
     tabLili.classList.remove('active');
