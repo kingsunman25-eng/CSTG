@@ -84,26 +84,31 @@
       white-space: nowrap; flex-shrink: 0;
     }
     @media (max-width: 600px) {
-      .bottom-dock { padding: 0 12px; gap: 8px; }
+      .bottom-dock { padding: 0 8px; gap: 8px; }
       .card-switch {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 4px;
-        padding: 5px;
-        border-radius: 18px;
-        width: 100%;
-        max-width: 360px;
+        display: inline-flex;
+        flex-wrap: nowrap;
+        align-items: center;
+        justify-content: center;
+        padding: 3px;
+        border-radius: 999px;
+        max-width: calc(100vw - 16px);
       }
       .tab-btn {
-        padding: 8px 10px;
-        font-size: 12px;
+        padding: 7px clamp(7px, 2.2vw, 12px);
+        font-size: clamp(11px, 3vw, 12.5px);
         letter-spacing: 0.02em;
-        border-radius: 13px;
-        gap: 5px;
+        border-radius: 999px;
+        gap: 4px;
+        white-space: nowrap;
+      }
+      .tab-btn .dot {
+        width: 6px;
+        height: 6px;
       }
       .action-btn {
-        padding: 7px 13px;
-        font-size: 12px;
+        padding: 6px 12px;
+        font-size: 11px;
       }
     }
     .tab-btn .dot {
@@ -173,10 +178,10 @@
     </div>
     <div class="row">
       <div class="card-switch">
-        <button class="tab-btn orange active" id="tabYuchujiu"><span class="dot"></span>余初九 · 04/10</button>
-        <button class="tab-btn purple" id="tabXiwen"><span class="dot"></span>是希文吖、 · 03/10</button>
-        <button class="tab-btn red" id="tabLili"><span class="dot"></span>李李超欧 · 02/10</button>
-        <button class="tab-btn blue" id="tabKeke"><span class="dot"></span>可可or · 01/10</button>
+        <button class="tab-btn orange active" id="tabYuchujiu"><span class="dot"></span>余初九</button>
+        <button class="tab-btn purple" id="tabXiwen"><span class="dot"></span>是希文吖、</button>
+        <button class="tab-btn red" id="tabLili"><span class="dot"></span>李李超欧</button>
+        <button class="tab-btn blue" id="tabKeke"><span class="dot"></span>可可or</button>
       </div>
     </div>
   </div>
@@ -221,6 +226,7 @@
     const camera = new THREE.PerspectiveCamera(34, 0.56, 0.1, 30);
 
     let lastW = 0, lastH = 0;
+    let cardBaseY = 0.0;
     function syncViewportSize() {
       const w = Math.max(window.innerWidth || document.documentElement.clientWidth || 0, 1);
       const h = Math.max(window.innerHeight || document.documentElement.clientHeight || 0, 1);
@@ -230,8 +236,20 @@
       renderer.setSize(w, h);
       const aspect = w / h;
       camera.aspect = aspect;
-      // Generous side breathing margin on 390px mobile screens so wide tilts never clip!
-      camera.position.z = aspect < 0.72 ? 3.95 : (aspect < 1.0 ? 3.45 : 3.05);
+      if (aspect < 0.72) {
+        // Fit card prominently on mobile (~92% width / <=74% height) with single-row bottom tabs
+        const tanHalfFov = Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5));
+        const zForW = 0.5 / (tanHalfFov * aspect * 0.92);
+        const zForH = 0.714 / (tanHalfFov * 0.74);
+        camera.position.z = Math.max(zForW, zForH);
+        cardBaseY = 0.055;
+      } else if (aspect < 1.0) {
+        camera.position.z = 3.20;
+        cardBaseY = 0.04;
+      } else {
+        camera.position.z = 3.05;
+        cardBaseY = 0.0;
+      }
       camera.updateProjectionMatrix();
     }
     syncViewportSize();
@@ -736,7 +754,7 @@
 
       cardPivot.rotation.x = curRotX;
       cardPivot.rotation.y = curRotY;
-      cardPivot.position.y = Math.sin(t * 1.4) * 0.014;
+      cardPivot.position.y = cardBaseY + Math.sin(t * 1.4) * 0.014;
 
       // Keep lights gently chasing tilt so metallic gold & enamel specular highlights stay alive
       keyLight.position.x = 1.6 + Math.sin(curRotY) * 1.4;
