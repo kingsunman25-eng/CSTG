@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>CSTG · 2026 典藏鎏金实体卡 3D 预览</title>
   <link rel="modulepreload" href="./three.module.min.js" />
-  <link rel="preload" as="image" href="textures/xiwen_front_color.webp?v=29" fetchpriority="high" />
-  <link rel="preload" as="image" href="textures/xiwen_front_emissive.webp?v=29" fetchpriority="high" />
+  <link rel="preload" as="image" href="textures/yuchujiu_front_color.webp?v=30" fetchpriority="high" />
+  <link rel="preload" as="image" href="textures/yuchujiu_front_emissive.webp?v=30" fetchpriority="high" />
   <style>
     :root {
       --bg-a: #0a1020;
@@ -23,6 +23,9 @@
       color: #f6f1e6;
       font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
       transition: background 0.6s ease;
+    }
+    body.theme-orange {
+      background: radial-gradient(circle at 50% 35%, #4a230b 0%, #1d0d06 62%, #0c0705 100%);
     }
     body.theme-purple {
       background: radial-gradient(circle at 50% 35%, #371e52 0%, #160c24 62%, #0a0712 100%);
@@ -81,6 +84,7 @@
     .tab-btn .dot {
       width: 7px; height: 7px; border-radius: 50%; display: inline-block;
     }
+    .tab-btn.orange .dot { background: #ff9447; box-shadow: 0 0 8px #ff9447; }
     .tab-btn.blue .dot { background: #5ec2ff; box-shadow: 0 0 8px #5ec2ff; }
     .tab-btn.red .dot { background: #ff5468; box-shadow: 0 0 8px #ff5468; }
     .tab-btn.purple .dot { background: #c47cff; box-shadow: 0 0 8px #c47cff; }
@@ -144,7 +148,8 @@
     </div>
     <div class="row">
       <div class="card-switch">
-        <button class="tab-btn purple active" id="tabXiwen"><span class="dot"></span>是希文吖、 · 03/10</button>
+        <button class="tab-btn orange active" id="tabYuchujiu"><span class="dot"></span>余初九 · 04/10</button>
+        <button class="tab-btn purple" id="tabXiwen"><span class="dot"></span>是希文吖、 · 03/10</button>
         <button class="tab-btn red" id="tabLili"><span class="dot"></span>李李超欧 · 02/10</button>
         <button class="tab-btn blue" id="tabKeke"><span class="dot"></span>可可or · 01/10</button>
       </div>
@@ -169,6 +174,7 @@
     const btnGyro = document.getElementById('btnGyro');
     const btnFlip = document.getElementById('btnFlip');
     const btnReset = document.getElementById('btnReset');
+    const tabYuchujiu = document.getElementById('tabYuchujiu');
     const tabKeke = document.getElementById('tabKeke');
     const tabLili = document.getElementById('tabLili');
     const tabXiwen = document.getElementById('tabXiwen');
@@ -435,7 +441,7 @@
     let kekeFrontCount = 0;
     const KEKE_FRONT_TOTAL = 7;
 
-    const CARD_VER = { xiwen: '29', lili: '24', keke: '24' };
+    const CARD_VER = { yuchujiu: '30', xiwen: '29', lili: '24', keke: '24' };
 
     // Register local Cache-First Service Worker so Three.js & WebP textures load instantly on repeat visits
     if ('serviceWorker' in navigator) {
@@ -458,8 +464,8 @@
             loaderEl.classList.add('hidden');
             // Background-load back & other cards AFTER first card is cleanly visible!
             setTimeout(() => {
-              ensureBackLoaded('xiwen');
-              setTimeout(() => { ensureCardLoaded('lili'); setTimeout(() => ensureCardLoaded('keke'), 1100); }, 900);
+              ensureBackLoaded('yuchujiu');
+              setTimeout(() => { ensureCardLoaded('xiwen'); setTimeout(() => { ensureCardLoaded('lili'); setTimeout(() => ensureCardLoaded('keke'), 1100); }, 900); }, 700);
             }, 300);
           }
         }
@@ -515,7 +521,7 @@
     function ensureCardLoaded(key) {
       if (!cardCache[key]) {
         cardCache[key] = {
-          frontMat: buildFrontMat(key, key === 'xiwen'),
+          frontMat: buildFrontMat(key, key === 'yuchujiu'),
           backMat: null,
         };
       }
@@ -539,14 +545,16 @@
       }
     }, 16000);
 
-    let activeKey = 'xiwen';
+    let activeKey = 'yuchujiu';
     function selectCard(key, animateSpin = true) {
       activeKey = key;
       const entry = ensureCardLoaded(key);
       frontMesh.material = entry.frontMat;
       backMesh.material = entry.backMat || ensureBackLoaded(key);
+      document.body.classList.toggle('theme-orange', key === 'yuchujiu');
       document.body.classList.toggle('theme-red', key === 'lili');
       document.body.classList.toggle('theme-purple', key === 'xiwen');
+      tabYuchujiu.classList.toggle('active', key === 'yuchujiu');
       tabKeke.classList.toggle('active', key === 'keke');
       tabLili.classList.toggle('active', key === 'lili');
       tabXiwen.classList.toggle('active', key === 'xiwen');
@@ -556,12 +564,13 @@
         targetRotY += Math.PI * 2;
       }
     }
-    // Load ONLY xiwen front first for instant mobile startup!
-    const initEntry = ensureCardLoaded('xiwen');
+    // Load ONLY yuchujiu front first for instant mobile startup!
+    const initEntry = ensureCardLoaded('yuchujiu');
     frontMesh.material = initEntry.frontMat;
-    document.body.classList.remove('theme-red');
-    document.body.classList.add('theme-purple');
-    tabXiwen.classList.add('active');
+    document.body.classList.remove('theme-red', 'theme-purple');
+    document.body.classList.add('theme-orange');
+    tabYuchujiu.classList.add('active');
+    tabXiwen.classList.remove('active');
     tabLili.classList.remove('active');
     tabKeke.classList.remove('active');
     scene.environment = envStudio;
@@ -646,6 +655,7 @@
       btnFlip.textContent = '翻转看卡背';
     });
 
+    tabYuchujiu.addEventListener('click', () => { if (activeKey !== 'yuchujiu') selectCard('yuchujiu', true); });
     tabKeke.addEventListener('click', () => { if (activeKey !== 'keke') selectCard('keke', true); });
     tabLili.addEventListener('click', () => { if (activeKey !== 'lili') selectCard('lili', true); });
     tabXiwen.addEventListener('click', () => { if (activeKey !== 'xiwen') selectCard('xiwen', true); });
